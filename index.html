@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEPORA | AI trading agents and a quantum-resistant vault for Robinhood Chain</title>
+<meta name="description" content="Personal AI trading agents for Robinhood Chain, with a vault designed to resist quantum computers. Let a little through for the agents. The rest stays shut.">
+<meta name="theme-color" content="#cfe3ea">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#main" aria-label="NEPORA home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b5366" d="M2 8h11v20H2z"/><path fill="#0b5366" d="M19 19h11v9H19z"/><path fill="#e8441f" d="M14 3h4v25h-4z"/></svg>
+      <span>NEPORA</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#agents">Agents</a>
+      <a href="#vault">Vault</a>
+      <a href="#risks">What can go wrong</a>
+      <a href="#quantum">Quantum</a>
+      <a href="#key-check">Key check</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-copy">
+      <h1><span>Let your agents trade.</span> <span>Keep the rest behind the gate.</span></h1>
+      <div class="hero-side">
+        <p>Four personal AI agents trade new tokens on Robinhood Chain with the amount you let through. The rest stays in a vault designed to resist quantum computers.</p>
+        <a class="btn" href="#agents">Watch the agents decide</a>
+      </div>
+    </div>
+
+    <div class="lock" id="lock">
+      <canvas id="water" role="img" aria-label="A canal lock. The high basin on the left is your vault. The low basin on the right holds the money your agents may use. A red gate stands between them."></canvas>
+      <div class="basin basin-vault"><span>In the vault</span><strong id="vaultAmt">9.20 ETH</strong></div>
+      <div class="basin basin-work"><span>With the agents</span><strong id="workAmt">0.80 ETH</strong></div>
+    </div>
+
+    <div class="control">
+      <div class="wrap control-row">
+        <div class="control-slide">
+          <label for="share">Let through <output id="shareOut" for="share">8%</output> of 10 ETH in pretend money</label>
+          <input id="share" type="range" min="1" max="25" value="8">
+        </div>
+        <p id="worst" aria-live="polite">If every trade went to zero, you would still have <b>9.20 ETH</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="agents">
+    <div class="head">
+      <h2>Four agents, one room, and a rulebook they cannot edit</h2>
+      <p>They watch new tokens on Robinhood Chain and run on your own computer. Pick a launch and read how they decide. The tokens are made up. The seven checks run in code before any AI model is asked, and one failure ends it.</p>
+    </div>
+
+    <ul class="crew">
+      <li><svg class="flag" aria-hidden="true"><use href="#f-lookout"/></svg><div><h3>Lookout</h3><p>Finds new launches as they appear.</p></div></li>
+      <li><svg class="flag" aria-hidden="true"><use href="#f-sounder"/></svg><div><h3>Sounder</h3><p>Measures the depth and argues for or against.</p></div></li>
+      <li><svg class="flag" aria-hidden="true"><use href="#f-warden"/></svg><div><h3>Warden</h3><p>Looks for a reason to refuse.</p></div></li>
+      <li><svg class="flag" aria-hidden="true"><use href="#f-pilot"/></svg><div><h3>Pilot</h3><p>Trades, but only when the others agree.</p></div></li>
+    </ul>
+
+    <div class="room">
+      <div class="picks" role="group" aria-label="Example launches" id="picks"></div>
+      <div class="room-body">
+        <div class="checks">
+          <h3>Seven checks</h3>
+          <ul id="checks"></ul>
+        </div>
+        <div class="talk">
+          <h3>The room</h3>
+          <ol id="talk" aria-live="polite"></ol>
+          <p id="verdict" class="verdict"></p>
+        </div>
+      </div>
+      <div class="sure">
+        <label for="sure">Sounder and Warden must both be at least <output id="sureOut" for="sure">60%</output> sure</label>
+        <input id="sure" type="range" min="50" max="95" step="5" value="60">
+      </div>
+    </div>
+  </section>
+
+  <section class="vault" id="vault">
+    <div class="wrap block">
+      <div class="head">
+        <h2>How money gets through the gate</h2>
+        <p>The agents never hold a vault key. Only you can open it, and every opening follows the same four steps.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>You name an amount</h3><p>Set how much goes through and where it goes. The agents cannot ask for more.</p></li>
+        <li><h3>Your everyday key signs</h3><p>It lives on your device, like the key in any wallet. Alone, it moves nothing.</p></li>
+        <li><h3>A one-time key signs</h3><p>It is built on hashes, which are believed to resist quantum computers. Each one is used once, then retired.</p></li>
+        <li><h3>The gate shuts again</h3><p>Only the amount you named has moved. The next opening needs both keys again.</p></li>
+      </ol>
+      <div class="facts">
+        <div><h3>A paper key for bad days</h3><p>Lost everything? A key you keep on paper starts a recovery. It waits 30 days, so you have time to cancel one you did not start.</p></div>
+        <div><h3>A way out that stays open</h3><p>You can move everything to your safe address whenever you like. It does not depend on this website.</p></div>
+        <div><h3>Your computer, your models</h3><p>The agents run on your machine. Use a public AI model, a private one, a local one, or only the rules.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="risks">
+    <div class="head">
+      <h2>Pick what goes wrong. See what you lose.</h2>
+      <p>These use the amount you let through at the top of the page. One of them empties the vault, and you should know which.</p>
+    </div>
+    <div class="risk">
+      <div class="risk-list" role="group" aria-label="Things that can go wrong" id="riskList"></div>
+      <div class="risk-out" aria-live="polite">
+        <p class="loss"><span id="lossAmt"></span> <small>lost of 10 ETH</small></p>
+        <div class="lossbar" aria-hidden="true"><i id="lossBar"></i></div>
+        <h3 id="riskTitle"></h3>
+        <p id="riskWhy"></p>
+        <p id="riskDo"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="quantum" id="quantum">
+    <div class="wrap block">
+      <div class="head">
+        <h2>What happens when a quantum computer comes for your keys</h2>
+        <p>Most crypto wallets rely on one kind of key. A large enough quantum computer could work out the private key from the public one. No such machine exists yet. Run the attack to see what it would reach.</p>
+      </div>
+      <div class="tanks" id="tanks">
+        <div class="tank falls"><div class="tank-box" aria-hidden="true"><i style="height:92%"></i></div><h3>An ordinary wallet</h3><p class="tank-amt" data-full="10"></p><p class="tank-why">One key guards everything.</p></div>
+        <div class="tank falls"><div class="tank-box" aria-hidden="true"><i id="tankWork"></i></div><h3>Your agents’ wallet</h3><p class="tank-amt" id="tankWorkAmt"></p><p class="tank-why">Also an ordinary wallet, so only keep here what you can lose.</p></div>
+        <div class="tank"><div class="tank-box gated" aria-hidden="true"><i id="tankVault"></i></div><h3>Your NEPORA vault</h3><p class="tank-amt" id="tankVaultAmt"></p><p class="tank-why">Needs a one-time hash key too. No known quantum attack can forge it.</p></div>
+      </div>
+      <div class="attack">
+        <button class="btn btn-gate" type="button" id="attack">Run the quantum attack</button>
+        <p id="attackOut" role="status"></p>
+      </div>
+      <div class="facts">
+        <div><h3>The machine is getting smaller</h3><p>In March 2026, Google researchers estimated that fewer than 500,000 physical qubits could break this kind of key in minutes. <a href="https://arxiv.org/abs/2603.28846" target="_blank" rel="noopener">Read the paper</a></p></div>
+        <div><h3>The move has started</h3><p>In October 2026, the US standards agency NIST published its final report on moving to post-quantum cryptography. <a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">Read the report</a></p></div>
+        <div><h3>Nobody knows the date</h3><p>It could take many years. But a key that is public today stays public, so it helps to have a second kind of lock before then.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="keycheck" id="key-check">
+    <div class="wrap block keycheck-row">
+      <div>
+        <h2>Has your wallet already shown its key?</h2>
+        <p>An address hides its public key until the first time you send. After that the key is on chain for good, and it is what a future quantum computer would need.</p>
+      </div>
+      <form id="keyForm" novalidate>
+        <label for="addr">Ethereum address</label>
+        <div class="field">
+          <input id="addr" name="addr" type="text" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="keyNote">
+          <button class="btn" type="submit">Check address</button>
+        </div>
+        <p id="keyResult" class="key-result" role="status"></p>
+        <p id="keyNote" class="note">Your browser asks a public Ethereum endpoint, run by PublicNode, which will see the address. There is no wallet connection. Never paste a private key or recovery phrase here.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap block" id="questions">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details open><summary>Can I use NEPORA with real money today?</summary><p>No. NEPORA is in development. This page is a working model of the design with pretend money. There is no app to download, no contract to send funds to, and nothing here connects to a wallet.</p></details>
+      <details><summary>Which network is it for?</summary><p>Robinhood Chain, an Ethereum layer 2 built on Arbitrum technology. The agents are designed to trade there, and the vault is designed to sit on the same network. NEPORA is not affiliated with Robinhood.</p></details>
+      <details><summary>What makes the agents personal?</summary><p>They are designed to run on your own computer, with your limits and the AI model you choose. Your trading wallet’s key is made there and stays there.</p></details>
+      <details><summary>Will the agents make me money?</summary><p>Nobody can promise that. New tokens are very risky and most lose their value. The gate limits how much you can lose. It does not make trades win.</p></details>
+      <details><summary>Can the agents open the vault?</summary><p>No. They trade from a separate wallet with its own key. Opening the vault takes your two keys, and the agents have neither.</p></details>
+      <details><summary>Is it quantum-proof?</summary><p>No one can honestly say that. The one-time key uses hash-based signatures, which no known quantum attack can forge. The agents’ trading wallet is an ordinary wallet and does not have that protection.</p></details>
+      <details><summary>What if I lose both keys and the paper key?</summary><p>Then nobody can open your vault, including us. That is the cost of a vault with no administrator.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p class="foot-name">NEPORA</p>
+    <p>In development. Everything on this page except the key check is a simulation. Not affiliated with Robinhood. Nothing here is financial advice.</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="f-lookout" viewBox="0 0 40 32"><path fill="#f6be2c" d="M0 0h40v32H0z"/><circle cx="20" cy="16" r="8.5" fill="#0a2831"/></symbol>
+  <symbol id="f-sounder" viewBox="0 0 40 32"><path fill="#fff" d="M0 0h40v32H0z"/><path fill="#0f6d86" d="M0 0h10v32H0zM20 0h10v32H20z"/></symbol>
+  <symbol id="f-warden" viewBox="0 0 40 32"><path fill="#e8441f" d="M0 0h40v32H0z"/><path fill="#fff" d="M0 11h40v10H0z"/></symbol>
+  <symbol id="f-pilot" viewBox="0 0 40 32"><path fill="#fff" d="M0 0h40v32H0z"/><path fill="#0a2831" d="M0 0l40 32H0z"/></symbol>
+</svg>
+<script src="js/site.js"></script>
+</body>
+</html>
