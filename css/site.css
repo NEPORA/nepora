@@ -58,7 +58,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .home .top { position: fixed; inset: 12px 0 auto; }
 .top-row { display: flex; align-items: center; min-height: 64px; padding: 0 10px 0 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; font: 900 1.5rem/1 var(--dots); letter-spacing: -.03em; }
-.brand svg { width: 26px; height: 26px; }
+.brand img { width: auto; height: 30px; }
 nav { display: flex; gap: 22px; margin-right: 26px; }
 nav a { padding-block: 10px; color: #d4d4d4; font-size: .875rem; text-decoration: none; }
 nav a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
@@ -267,7 +267,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .top-row { min-height: 58px; padding: 0 7px 0 12px; }
   .top .btn, .menu-btn { padding: 0 11px; font-size: .875rem; }
   .brand { gap: 7px; font-size: 1.1875rem; }
-  .brand svg { width: 21px; height: 21px; }
+  .brand img { height: 25px; }
   .crew, .steps { grid-template-columns: 1fr; gap: 24px; }
   .crew li { grid-template-columns: 60px 1fr; }
   .picks { display: grid; grid-template-columns: 1fr 1fr; }

@@ -9,7 +9,7 @@ const PORT = Number(process.env.PORT ?? 4680);
 const here = import.meta.dirname, site = path.join(here, '..');
 const FILES = {
   '/': [here, 'public/index.html'], '/app.js': [here, 'public/app.js'], '/app.css': [here, 'public/app.css'],
-  '/vault.html': [site, 'vault.html'], '/js/vault.js': [site, 'js/vault.js'], '/css/site.css': [site, 'css/site.css'], '/css/vault.css': [site, 'css/vault.css'], '/assets/icon.svg': [site, 'assets/icon.svg'],
+  '/vault.html': [site, 'vault.html'], '/js/vault.js': [site, 'js/vault.js'], '/css/site.css': [site, 'css/site.css'], '/css/vault.css': [site, 'css/vault.css'], '/assets/icon.svg': [site, 'assets/icon.svg'], '/assets/logo.svg': [site, 'assets/logo.svg'],
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
