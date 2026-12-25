@@ -3221,18 +3221,18 @@
           if (this.recursiveReadLimit === Number.POSITIVE_INFINITY)
             return;
           const index2 = this.position >>> 3;
-          let reads = this.positionReads;
-          if (!reads || index2 >= reads.length) {
-            const next = new Uint8Array(Math.max(index2 + 1, (reads?.length ?? 8) * 2));
-            if (reads)
-              next.set(reads);
-            reads = this.positionReads = next;
+          let reads2 = this.positionReads;
+          if (!reads2 || index2 >= reads2.length) {
+            const next = new Uint8Array(Math.max(index2 + 1, (reads2?.length ?? 8) * 2));
+            if (reads2)
+              next.set(reads2);
+            reads2 = this.positionReads = next;
           }
           const mask = 1 << (this.position & 7);
-          if (reads[index2] & mask)
+          if (reads2[index2] & mask)
             this.recursiveReadCount++;
           else
-            reads[index2] |= mask;
+            reads2[index2] |= mask;
         }
       };
     }
@@ -13869,11 +13869,11 @@ ${prettyStateOverride(stateOverride)}`;
         signal: true,
         timeout
       });
-      const image = await parseAvatarUri({
+      const image2 = await parseAvatarUri({
         gatewayUrls,
         uri: getJsonImage(JSON.parse(body))
       });
-      return image;
+      return image2;
     } catch {
       throw new EnsAvatarUriResolutionError({ uri });
     }
@@ -16512,28 +16512,28 @@ ${prettyStateOverride(stateOverride)}`;
         return;
       const { position } = this;
       if (position % 32 !== 0 || position > this.bytes.length) {
-        const reads2 = this.unalignedReads ??= /* @__PURE__ */ new Set();
-        if (reads2.has(position))
+        const reads3 = this.unalignedReads ??= /* @__PURE__ */ new Set();
+        if (reads3.has(position))
           this.recursiveReadCount++;
         else
-          reads2.add(position);
+          reads3.add(position);
         return;
       }
       const word4 = position / 32;
       const index2 = Math.floor(word4 / 8);
-      let reads = this.alignedReads;
-      if (!reads || index2 >= reads.length) {
+      let reads2 = this.alignedReads;
+      if (!reads2 || index2 >= reads2.length) {
         const max = Math.floor(this.bytes.length / 256) + 1;
         const next = new Uint8Array(Math.min(max, Math.max(64, (index2 + 1) * 2)));
-        if (reads)
-          next.set(reads);
-        reads = this.alignedReads = next;
+        if (reads2)
+          next.set(reads2);
+        reads2 = this.alignedReads = next;
       }
       const bit = 1 << word4 % 8;
-      if (reads[index2] & bit)
+      if (reads2[index2] & bit)
         this.recursiveReadCount++;
       else
-        reads[index2] |= bit;
+        reads2[index2] |= bit;
     }
   };
   function create(bytes, { recursiveReadLimit = 8192 } = {}) {
@@ -22697,6 +22697,35 @@ ${prettyStateOverride(stateOverride)}`;
   }
   var backupOf = ({ type, id, chainId: chainId2, address, box }) => JSON.stringify({ type, id, chainId: chainId2, address, box }, null, 2);
 
+  // src/vault/wallets.js
+  var chrome = (path) => "https://chromewebstore.google.com/detail/" + path;
+  var enc = encodeURIComponent;
+  var w = window;
+  var WALLETS = [
+    { id: "okx", name: "OKX Wallet", rdns: "com.okex.wallet", find: () => w.okxwallet, get: chrome("okx-wallet/mcohilncbfahbmgdjkbpemcciiolgcge"), phone: (u) => "okx://wallet/dapp/url?dappUrl=" + enc(u) },
+    { id: "binance", name: "Binance Wallet", rdns: "com.binance.wallet", find: () => w.binancew3w?.ethereum, get: chrome("cadiboklkpojfamcoggejbbdjcoiljjk"), phone: null, site: /iPhone|iPad/.test(navigator.userAgent) ? "https://apps.apple.com/app/id1436799971" : "https://play.google.com/store/apps/details?id=com.binance.dev" },
+    { id: "bitget", name: "Bitget Wallet", rdns: "com.bitget.web3", find: () => w.bitkeep?.ethereum, get: chrome("bitkeep-crypto-nft-wallet/jiidiaalihmmhddjgbnbgdfflelocpak"), phone: (u) => "https://bkcode.vip?action=dapp&url=" + enc(u) },
+    { id: "phantom", name: "Phantom", rdns: "app.phantom", find: () => w.phantom?.ethereum, get: chrome("phantom/bfnaelmomeimhlpmgjnjophhpkkoljpa"), phone: (u) => `https://phantom.app/ul/browse/${enc(u)}?ref=${enc(new URL(u).origin)}` },
+    { id: "metamask", name: "MetaMask", rdns: "io.metamask", find: () => [w.ethereum, ...w.ethereum?.providers ?? []].find((p) => p?.isMetaMask && !p.isOkxWallet && !p.isBitKeep && !p.isPhantom && !p.isRabby && !p.isTrust && !p.isBinance && !p.isBraveWallet), get: chrome("metamask/nkbihfbeogaeaoehlefnkodbefgpgknn"), phone: (u) => "https://metamask.app.link/dapp/" + u.replace(/^https?:\/\//, "") },
+    { id: "trust", name: "Trust Wallet", rdns: "com.trustwallet.app", find: () => w.trustwallet?.ethereum ?? (w.trustwallet?.request ? w.trustwallet : void 0), get: chrome("trust-wallet/egjidjbpglichdcondbcbdnbeeppgdph"), phone: (u) => "https://link.trustwallet.com/open_url?coin_id=60&url=" + enc(u) },
+    { id: "coinbase", name: "Coinbase Wallet", rdns: "com.coinbase.wallet", find: () => w.coinbaseWalletExtension, get: chrome("coinbase-wallet-extension/hnfanknocfeofbddgcijnmhnfnkdnaad"), phone: (u) => "https://go.cb-w.com/dapp?cb_url=" + enc(u) },
+    { id: "rabby", name: "Rabby", rdns: "io.rabby", find: () => w.ethereum?.isRabby ? w.ethereum : void 0, get: "https://rabby.io", phone: null, site: "https://rabby.io" }
+  ];
+  var announced = /* @__PURE__ */ new Map();
+  addEventListener("eip6963:announceProvider", (e) => {
+    const { info, provider: provider2 } = e.detail ?? {};
+    if (info?.uuid && provider2) announced.set(info.rdns || info.uuid, { info, provider: provider2 });
+  });
+  dispatchEvent(new Event("eip6963:requestProvider"));
+  function wallets() {
+    const known = WALLETS.map((x) => ({ ...x, logo: `assets/wallets/${x.id}.svg`, provider: announced.get(x.rdns)?.provider ?? x.find() }));
+    const others = [...announced].filter(([rdns]) => !WALLETS.some((x) => x.rdns === rdns)).map(([rdns, { info, provider: provider2 }]) => ({ id: rdns, name: String(info.name).slice(0, 40), logo: /^data:image\//.test(info.icon) ? info.icon : "assets/icon.svg", provider: provider2 }));
+    const used = new Set([...known, ...others].map((x) => x.provider));
+    if (w.ethereum && !used.has(w.ethereum) && ![...used].some(Boolean)) others.push({ id: "browser", name: "Browser wallet", logo: "assets/icon.svg", provider: w.ethereum });
+    return [...known, ...others].sort((a, b) => !!b.provider - !!a.provider);
+  }
+  var onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
   // src/vault/ots.js
   var CHAINS = 67;
   var word3 = (n) => numberToHex(n, { size: 32 });
@@ -22788,6 +22817,8 @@ ${prettyStateOverride(stateOverride)}`;
   var ring;
   var vault;
   var timer;
+  var stale = false;
+  var reads = 0;
   var chain = () => CHAINS2[chainId];
   var node = () => createPublicClient({ chain: chain(), transport: fallback(chain().rpcUrls.default.http.map((u) => http(u, { timeout: 12e3 }))) });
   var wallet = () => createWalletClient({ account, chain: chain(), transport: custom(provider) });
@@ -22826,61 +22857,115 @@ ${prettyStateOverride(stateOverride)}`;
     for (const v of VIEWS) $("v-" + v).hidden = v !== name;
     tell("");
   }
-  var wallets = /* @__PURE__ */ new Map();
-  addEventListener("eip6963:announceProvider", (e) => {
-    wallets.set(e.detail.info.uuid, e.detail);
-  });
-  dispatchEvent(new Event("eip6963:requestProvider"));
-  async function connect() {
-    const found = [...wallets.values()];
-    if (found.length > 1 && !provider) {
-      const box = $("walletList");
-      box.replaceChildren(...found.map((w) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "btn quiet";
-        b.textContent = w.info.name;
-        b.onclick = () => {
-          provider = w.provider;
-          box.hidden = true;
-          connect().catch((e) => tell(plain(e), true));
-        };
-        return b;
-      }));
-      box.hidden = false;
-      return;
-    }
-    provider ??= found[0]?.provider ?? window.ethereum;
-    if (!provider) throw new Error("No wallet found. Install a browser wallet such as MetaMask, or open this page inside your wallet\u2019s own browser on a phone.");
-    const [a] = await provider.request({ method: "eth_requestAccounts" });
-    account = getAddress(a);
-    provider.on?.("accountsChanged", ([x]) => {
-      account = x ? getAddress(x) : void 0;
-      showWallet();
-      refresh();
+  var using;
+  var picking;
+  var USED = "nepora-wallet";
+  function image(src, size5) {
+    const i = new Image(size5, size5);
+    i.src = src;
+    i.alt = "";
+    return i;
+  }
+  function menu() {
+    const url = location.href.split("#")[0];
+    $("walletRows").replaceChildren(...wallets().map((x) => {
+      const link = !x.provider && (onPhone() ? x.phone?.(url) ?? x.site : x.get);
+      const row = document.createElement(x.provider ? "button" : "a");
+      row.className = "wallet";
+      const name = document.createElement("b"), note = document.createElement("span");
+      name.textContent = x.name;
+      note.textContent = x === using || x.id === using?.id ? "Connected" : x.provider ? "Installed" : !onPhone() ? "Get it" : x.phone ? "Open app" : "Open NEPORA in its browser";
+      row.append(image(x.logo, 40), name, note);
+      if (x.provider) {
+        row.type = "button";
+        row.onclick = () => use(x).catch((e) => {
+          $("walletSay").textContent = plain(e);
+        });
+      } else {
+        row.href = link;
+        row.target = "_blank";
+        row.rel = "noopener noreferrer";
+      }
+      return row;
+    }));
+    $("disconnect").hidden = !account;
+  }
+  function openMenu() {
+    menu();
+    $("walletSay").textContent = "";
+    if (!$("wallets").open) $("wallets").showModal();
+  }
+  function connect() {
+    openMenu();
+    return new Promise((resolve, reject) => {
+      picking = { resolve, reject };
     });
-    await useChain();
+  }
+  $("wallets").addEventListener("close", () => {
+    picking?.reject(new Error("Choose a wallet first."));
+    picking = void 0;
+  });
+  async function use(x, quiet = false) {
+    if (!quiet) $("walletSay").textContent = `Confirm in ${x.name}\u2026`;
+    const [a] = await x.provider.request({ method: quiet ? "eth_accounts" : "eth_requestAccounts" }) ?? [];
+    if (!a) {
+      if (quiet) return;
+      throw new Error(`${x.name} did not share an address.`);
+    }
+    provider?.removeListener?.("accountsChanged", moved);
+    using = x;
+    provider = x.provider;
+    account = getAddress(a);
+    provider.on?.("accountsChanged", moved);
+    localStorage.setItem(USED, x.id);
     showWallet();
     refresh();
+    picking?.resolve();
+    picking = void 0;
+    if (!quiet) {
+      $("wallets").close();
+      await useChain().catch((e) => tell(plain(e), true));
+    }
+  }
+  var moved = (list) => {
+    if (list?.[0]) {
+      account = getAddress(list[0]);
+      showWallet();
+      if (ring && vault) show();
+      refresh();
+    } else leave();
+  };
+  function leave() {
+    provider?.removeListener?.("accountsChanged", moved);
+    using = provider = account = void 0;
+    localStorage.removeItem(USED);
+    showWallet();
+    if (ring && vault) show();
   }
   function showWallet() {
-    $("connect").textContent = account ? short(account) : "Connect wallet";
+    $("connect").replaceChildren(...account ? [image(using.logo, 22), short(account)] : ["Connect wallet"]);
   }
   async function useChain() {
-    const hex2 = "0x" + chainId.toString(16);
-    if ((await provider.request({ method: "eth_chainId" })).toLowerCase() === hex2) return;
+    const hex2 = "0x" + chainId.toString(16), c = chain();
+    const now = async () => BigInt(await provider.request({ method: "eth_chainId" })) === BigInt(chainId);
+    if (await now()) return;
+    const go = () => provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex2 }] });
     try {
-      await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex2 }] });
+      try {
+        await go();
+      } catch (e) {
+        if (declined(e)) throw e;
+        await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex2, chainName: c.name, nativeCurrency: c.nativeCurrency, rpcUrls: c.rpcUrls.default.http, blockExplorerUrls: [c.blockExplorers.default.url] }] });
+        if (!await now()) await go();
+      }
     } catch (e) {
-      if (e.code === 4001) throw e;
-      const c = chain();
-      await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex2, chainName: c.name, nativeCurrency: c.nativeCurrency, rpcUrls: c.rpcUrls.default.http, blockExplorerUrls: [c.blockExplorers.default.url] }] });
-      await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex2 }] });
+      if (declined(e)) throw e;
+      throw new Error(`${using.name} could not switch to ${c.name}. Add that network inside the wallet, or connect another wallet.`);
     }
+    if (!await now()) throw new Error(`${using.name} is still on another network. Switch it to ${c.name}, then try again.`);
   }
   async function ready() {
     if (!account) await connect();
-    if (!account) throw new Error("Choose a wallet first.");
     await useChain();
   }
   async function wait2(hash3, text) {
@@ -22898,26 +22983,33 @@ ${prettyStateOverride(stateOverride)}`;
     const [owner, oneTimeKey, nonce, paperNonce, paperKey, rec, balance] = await Promise.all([get("owner"), get("oneTimeKey"), get("nonce"), get("paperNonce"), get("paperKey"), get("recovery"), c.getBalance({ address })]);
     return { address, chainId, owner, oneTimeKey, nonce, paperNonce, paperKey, balance, recovery: { owner: rec[0], readyAt: Number(rec[1]), oneTimeKey: rec[2] } };
   }
-  async function refresh() {
+  async function refresh(changed = false) {
     clearTimeout(timer);
     if (!ring || $("v-home").hidden) return;
-    const id = ring.id;
+    const id = ring.id, turn = ++reads;
+    if (changed) {
+      stale = true;
+      $("vBal").textContent = "Updating\u2026";
+    }
+    let next = changed ? 4e3 : 2e4;
     try {
       const v = await readVault(ring.address);
-      if (ring?.id !== id) return;
+      if (ring?.id !== id || turn !== reads) return;
       vault = v;
+      stale = false;
       show();
     } catch (e) {
-      tell(plain(e), true);
+      next = 4e3;
+      if (!stale) tell("Could not read the vault just now. Trying again.", true);
     }
-    timer = setTimeout(refresh, 2e4);
+    if (ring?.id === id && turn === reads) timer = setTimeout(refresh, next);
   }
   function show() {
     const v = vault;
     $("vAddr").textContent = ring.address;
     $("vLink").href = `${chain().blockExplorers.default.url}/address/${ring.address}`;
     $("vNet").textContent = chain().name;
-    $("vBal").textContent = v ? amount(v.balance) : "\u2026";
+    $("vBal").textContent = stale ? "Updating\u2026" : v ? amount(v.balance) : "\u2026";
     if (!v) {
       tell("The vault is not on the network yet. This page keeps looking.");
       return;
@@ -22966,7 +23058,7 @@ ${prettyStateOverride(stateOverride)}`;
       const r = await wait2(hash3);
       delete ring.pending;
       save(ring);
-      await refresh();
+      await refresh(true);
       return r;
     } catch (e) {
       show();
@@ -23038,6 +23130,7 @@ ${prettyStateOverride(stateOverride)}`;
   function open(r) {
     ring = r;
     vault = void 0;
+    stale = false;
     if (chainId !== r.chainId) {
       chainId = r.chainId;
       $("net").value = String(chainId);
@@ -23067,7 +23160,7 @@ ${prettyStateOverride(stateOverride)}`;
     tell("Confirm in your wallet\u2026");
     await wait2(await wallet().sendTransaction({ to: ring.address, value }));
     $("addAmt").value = "";
-    await refresh();
+    await refresh(true);
     tell("Money added.");
   });
   on("moveForm", "submit", async () => {
@@ -23127,7 +23220,7 @@ ${prettyStateOverride(stateOverride)}`;
     await ready();
     tell("Confirm in your wallet\u2026");
     await wait2(await wallet().writeContract({ address: ring.address, abi, functionName: "finishRecovery" }));
-    await refresh();
+    await refresh(true);
     tell("Recovery finished. The new keys are in charge.");
   });
   on("forget", "click", () => {
@@ -23207,7 +23300,21 @@ ${prettyStateOverride(stateOverride)}`;
     start();
     if (account) useChain().catch((x) => tell(plain(x), true));
   });
-  on("connect", "click", connect);
+  on("connect", "click", openMenu);
+  on("walletClose", "click", () => $("wallets").close());
+  on("disconnect", "click", () => {
+    leave();
+    $("wallets").close();
+  });
   $("net").value = String(chainId);
   start();
+  if (location.hash === "#connect") {
+    history.replaceState(null, "", location.pathname);
+    openMenu();
+  }
+  setTimeout(() => {
+    const x = !account && wallets().find((y) => y.provider && y.id === localStorage.getItem(USED));
+    if (x) use(x, true).catch(() => {
+    });
+  }, 400);
 })();

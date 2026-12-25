@@ -50,3 +50,24 @@ select { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--ink); bord
   .top-tools .btn { padding: 0 14px; font-size: .9375rem; }
 }
 @media (max-width: 420px) { .tool .brand span { display: none; } }
+
+/* Dialogs and the wallet menu */
+dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 28px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(10 40 49 / .6); }
+dialog h2 { margin: 0; font-size: 1.375rem; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.say:empty { display: none; }
+.say { margin-top: 14px; font-weight: 650; }
+.say.bad { color: var(--gate-dark); }
+#wallets { width: min(560px, calc(100vw - 32px)); }
+#wallets > p { margin-top: 12px; }
+.wallets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 8px; }
+.wallet { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; min-height: 66px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font: inherit; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.wallet:hover { border-color: var(--ink); }
+.wallet img { grid-row: 1 / 3; border-radius: 9px; }
+.wallet b { align-self: end; font-weight: 650; }
+.wallet span { align-self: start; color: var(--ink-2); font-size: .9375rem; }
+button.wallet span { color: var(--good); font-weight: 600; }
+#connect { gap: 8px; }
+#connect img { border-radius: 5px; }
+@media (max-width: 420px) { .wallets { grid-template-columns: 1fr; } .wallet { min-height: 60px; } }

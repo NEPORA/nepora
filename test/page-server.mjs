@@ -5,15 +5,29 @@ import path from 'node:path';
 import { localChain } from './chain.mjs';
 
 const root = path.join(import.meta.dirname, '..');
-const c = await localChain({ chainId: 46630 });
+// Add --testnet to start from the real testnet's current state
+let fork;
+if (process.argv.includes('--testnet')) {
+  const url = 'https://robinhood-testnet.drpc.org';
+  const { result: b } = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBlockByNumber', params: ['latest', false] }) })).json();
+  fork = { url, block: BigInt(b.number), time: BigInt(b.timestamp) };
+  console.log('Copy of the testnet at block', fork.block);
+}
+const c = await localChain({ chainId: 46630, fork });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const inject = `<script>
 const real = window.fetch; window.fetch = (u, o) => real(String(u.url ?? u).includes('rpc') || String(u.url ?? u).includes('drpc') ? '/rpc' : u, o);
 window.who = 0; window.declineNext = false;
-window.ethereum = { on() {}, request: async (r) => {
+const fake = (name) => ({ on() {}, removeListener() {}, request: async (r) => {
   if (r.method === 'eth_sendTransaction' && window.declineNext) { window.declineNext = false; throw Object.assign(new Error('User rejected'), { code: 4001 }); }
   const j = await (await real('/wallet?who=' + window.who, { method: 'POST', body: JSON.stringify(r) })).json();
-  if (j.error) throw Object.assign(new Error(j.error.message), j.error); return j.result; } };
+  if (j.error) throw Object.assign(new Error(j.error.message), j.error); return j.result; } });
+// OKX announces itself, Phantom does not, and Bitget knows neither network
+const okx = fake('OKX'); window.phantom = { ethereum: fake('Phantom') };
+const bitget = fake('Bitget'), ask = bitget.request;
+bitget.request = (r) => (r.method === 'eth_chainId' ? Promise.resolve('0x1') : r.method.startsWith('wallet_') ? Promise.reject(Object.assign(new Error('Unsupported'), { code: 4902 })) : ask(r));
+window.bitkeep = { ethereum: bitget };
+addEventListener('eip6963:requestProvider', () => dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: '1', name: 'OKX Wallet', rdns: 'com.okex.wallet', icon: '' }, provider: okx }) })));
 </script>`;
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

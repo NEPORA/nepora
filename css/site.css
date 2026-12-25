@@ -56,10 +56,12 @@ section { scroll-margin-top: 0; }
 .top-row { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; font-stretch: 120%; letter-spacing: -.01em; font-size: 1.125rem; }
 .brand svg { width: 30px; height: 30px; }
-nav { display: flex; gap: 24px; }
+nav { display: flex; gap: 24px; margin-left: auto; margin-right: 24px; }
 nav a { text-decoration: none; font-size: .975rem; font-weight: 500; padding-block: 10px; }
 nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .menu-btn { display: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+
+.top .connect { min-height: 44px; padding: 0 18px; order: 3; }
 
 /* Hero */
 .hero { background: var(--sky); }
@@ -203,8 +205,10 @@ footer { background: var(--ink); color: #cfe3ea; }
   .risk-out { min-height: 0; }
   .start { grid-template-columns: 1fr; }
   .attack { flex-direction: column; align-items: flex-start; }
-  .menu-btn { display: block; }
-  nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: 4px 20px 20px; background: var(--sky); border-bottom: 1.5px solid var(--ink); }
+  .menu-btn { display: block; order: 4; }
+  .brand { margin-right: auto; }
+  .top-row { gap: 10px; }
+  nav { margin: 0; display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: 4px 20px 20px; background: var(--sky); border-bottom: 1.5px solid var(--ink); }
   nav.open { display: flex; }
   nav a { padding-block: 13px; font-size: 1.125rem; }
 }

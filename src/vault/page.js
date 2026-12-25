@@ -1,6 +1,7 @@
 import { createPublicClient, createWalletClient, custom, defineChain, fallback, formatEther, formatUnits, getAddress, getContractAddress, http, isAddress, parseAbi, parseEther, parseUnits, zeroAddress } from 'viem';
 import { abi, bytecode, runtime } from './artifact.js';
 import { backupOf, forget, load, lock, readBackup, save, unlock } from './keyring.js';
+import { onPhone, wallets } from './wallets.js';
 import { findIndex, messages, newSecret, paperToText, publicKey, sign, textToPaper } from './ots.js';
 
 const net = (id, name, rpcs, explorer, testnet) => defineChain({ id, name, testnet, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: rpcs } }, blockExplorers: { default: { name: 'Blockscout', url: explorer } } });
@@ -14,7 +15,7 @@ const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
 const amount = (wei) => { const s = formatEther(wei); return (s.includes('.') ? s.replace(/(\.\d{6})\d+$/, '$1').replace(/\.?0+$/, '') : s) + ' ETH'; };
 
 let chainId = 46630;
-let provider, account, ring, vault, timer;
+let provider, account, ring, vault, timer, stale = false, reads = 0;
 const chain = () => CHAINS[chainId];
 const node = () => createPublicClient({ chain: chain(), transport: fallback(chain().rpcUrls.default.http.map((u) => http(u, { timeout: 12_000 }))) });
 const wallet = () => createWalletClient({ account, chain: chain(), transport: custom(provider) });
@@ -40,43 +41,70 @@ const VIEWS = ['start', 'make', 'paper', 'home', 'recover'];
 function view(name) { for (const v of VIEWS) $('v-' + v).hidden = v !== name; tell(''); }
 
 /* Wallet */
-const wallets = new Map();
-addEventListener('eip6963:announceProvider', (e) => { wallets.set(e.detail.info.uuid, e.detail); });
-dispatchEvent(new Event('eip6963:requestProvider'));
-
-async function connect() {
-  const found = [...wallets.values()];
-  if (found.length > 1 && !provider) {
-    const box = $('walletList');
-    box.replaceChildren(...found.map((w) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet'; b.textContent = w.info.name; b.onclick = () => { provider = w.provider; box.hidden = true; connect().catch((e) => tell(plain(e), true)); }; return b; }));
-    box.hidden = false;
-    return;
-  }
-  provider ??= found[0]?.provider ?? window.ethereum;
-  if (!provider) throw new Error('No wallet found. Install a browser wallet such as MetaMask, or open this page inside your wallet’s own browser on a phone.');
-  const [a] = await provider.request({ method: 'eth_requestAccounts' });
-  account = getAddress(a);
-  provider.on?.('accountsChanged', ([x]) => { account = x ? getAddress(x) : undefined; showWallet(); refresh(); });
-  await useChain();
-  showWallet();
-  refresh();
+let using, picking; // the wallet in use, and whoever is waiting for a choice
+const USED = 'nepora-wallet';
+function image(src, size) { const i = new Image(size, size); i.src = src; i.alt = ''; return i; }
+function menu() {
+  const url = location.href.split('#')[0];
+  $('walletRows').replaceChildren(...wallets().map((x) => {
+    const link = !x.provider && (onPhone() ? x.phone?.(url) ?? x.site : x.get);
+    const row = document.createElement(x.provider ? 'button' : 'a');
+    row.className = 'wallet';
+    const name = document.createElement('b'), note = document.createElement('span');
+    name.textContent = x.name;
+    note.textContent = x === using || x.id === using?.id ? 'Connected' : x.provider ? 'Installed' : !onPhone() ? 'Get it' : x.phone ? 'Open app' : 'Open NEPORA in its browser';
+    row.append(image(x.logo, 40), name, note);
+    if (x.provider) { row.type = 'button'; row.onclick = () => use(x).catch((e) => { $('walletSay').textContent = plain(e); }); } else { row.href = link; row.target = '_blank'; row.rel = 'noopener noreferrer'; }
+    return row;
+  }));
+  $('disconnect').hidden = !account;
 }
-function showWallet() { $('connect').textContent = account ? short(account) : 'Connect wallet'; }
+function openMenu() { menu(); $('walletSay').textContent = ''; if (!$('wallets').open) $('wallets').showModal(); }
+/** Resolves once a wallet is connected. */
+function connect() {
+  openMenu();
+  return new Promise((resolve, reject) => { picking = { resolve, reject }; });
+}
+$('wallets').addEventListener('close', () => { picking?.reject(new Error('Choose a wallet first.')); picking = undefined; });
+async function use(x, quiet = false) {
+  if (!quiet) $('walletSay').textContent = `Confirm in ${x.name}…`;
+  const [a] = (await x.provider.request({ method: quiet ? 'eth_accounts' : 'eth_requestAccounts' })) ?? [];
+  if (!a) { if (quiet) return; throw new Error(`${x.name} did not share an address.`); }
+  provider?.removeListener?.('accountsChanged', moved);
+  using = x; provider = x.provider; account = getAddress(a);
+  provider.on?.('accountsChanged', moved);
+  localStorage.setItem(USED, x.id);
+  showWallet(); refresh();
+  picking?.resolve(); picking = undefined;
+  if (!quiet) { $('wallets').close(); await useChain().catch((e) => tell(plain(e), true)); }
+}
+const moved = (list) => { if (list?.[0]) { account = getAddress(list[0]); showWallet(); if (ring && vault) show(); refresh(); } else leave(); };
+function leave() {
+  provider?.removeListener?.('accountsChanged', moved);
+  using = provider = account = undefined;
+  localStorage.removeItem(USED);
+  showWallet(); if (ring && vault) show();
+}
+function showWallet() { $('connect').replaceChildren(...(account ? [image(using.logo, 22), short(account)] : ['Connect wallet'])); }
 async function useChain() {
-  const hex = '0x' + chainId.toString(16);
-  if ((await provider.request({ method: 'eth_chainId' })).toLowerCase() === hex) return;
+  const hex = '0x' + chainId.toString(16), c = chain();
+  const now = async () => BigInt(await provider.request({ method: 'eth_chainId' })) === BigInt(chainId);
+  if (await now()) return;
+  const go = () => provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
   try {
-    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
+    try { await go(); } catch (e) {
+      if (declined(e)) throw e;
+      await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: c.name, nativeCurrency: c.nativeCurrency, rpcUrls: c.rpcUrls.default.http, blockExplorerUrls: [c.blockExplorers.default.url] }] });
+      if (!await now()) await go();
+    }
   } catch (e) {
-    if (e.code === 4001) throw e;
-    const c = chain();
-    await provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: c.name, nativeCurrency: c.nativeCurrency, rpcUrls: c.rpcUrls.default.http, blockExplorerUrls: [c.blockExplorers.default.url] }] });
-    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
+    if (declined(e)) throw e;
+    throw new Error(`${using.name} could not switch to ${c.name}. Add that network inside the wallet, or connect another wallet.`);
   }
+  if (!await now()) throw new Error(`${using.name} is still on another network. Switch it to ${c.name}, then try again.`);
 }
 async function ready() {
   if (!account) await connect();
-  if (!account) throw new Error('Choose a wallet first.');
   await useChain();
 }
 async function wait(hash, text) {
@@ -96,24 +124,27 @@ async function readVault(address) {
   const [owner, oneTimeKey, nonce, paperNonce, paperKey, rec, balance] = await Promise.all([get('owner'), get('oneTimeKey'), get('nonce'), get('paperNonce'), get('paperKey'), get('recovery'), c.getBalance({ address })]);
   return { address, chainId, owner, oneTimeKey, nonce, paperNonce, paperKey, balance, recovery: { owner: rec[0], readyAt: Number(rec[1]), oneTimeKey: rec[2] } };
 }
-async function refresh() {
+async function refresh(changed = false) {
   clearTimeout(timer);
   if (!ring || $('v-home').hidden) return;
-  const id = ring.id;
+  const id = ring.id, turn = ++reads;
+  if (changed) { stale = true; $('vBal').textContent = 'Updating…'; } // never show the old balance as if it were new
+  let next = changed ? 4000 : 20_000;
   try {
     const v = await readVault(ring.address);
-    if (ring?.id !== id) return;
+    if (ring?.id !== id || turn !== reads) return; // a newer read is on its way
     vault = v;
+    stale = false;
     show();
-  } catch (e) { tell(plain(e), true); }
-  timer = setTimeout(refresh, 20_000);
+  } catch (e) { next = 4000; if (!stale) tell('Could not read the vault just now. Trying again.', true); }
+  if (ring?.id === id && turn === reads) timer = setTimeout(refresh, next);
 }
 function show() {
   const v = vault;
   $('vAddr').textContent = ring.address;
   $('vLink').href = `${chain().blockExplorers.default.url}/address/${ring.address}`;
   $('vNet').textContent = chain().name;
-  $('vBal').textContent = v ? amount(v.balance) : '…';
+  $('vBal').textContent = stale ? 'Updating…' : v ? amount(v.balance) : '…';
   if (!v) { tell('The vault is not on the network yet. This page keeps looking.'); return; }
   const wrong = account && v.owner !== account;
   $('ownerNote').textContent = wrong ? `Your wallet is on ${short(account)}. This vault belongs to ${short(v.owner)}. Switch wallets to move money out.` : `Everyday key: ${short(v.owner)}. Moves made so far: ${v.nonce}.`;
@@ -158,7 +189,7 @@ async function sendPending() {
     const r = await wait(hash);
     delete ring.pending;
     save(ring);
-    await refresh();
+    await refresh(true);
     return r;
   } catch (e) { show(); if (declined(e)) throw new Error('You declined it in your wallet. Send it again, or throw it away if it was a mistake.'); throw e; }
 }
@@ -217,7 +248,7 @@ async function deploy() {
 
 /* Vault home */
 function open(r) {
-  ring = r; vault = undefined;
+  ring = r; vault = undefined; stale = false;
   if (chainId !== r.chainId) { chainId = r.chainId; $('net').value = String(chainId); showNet(); }
   view('home'); show(); refresh();
 }
@@ -238,7 +269,7 @@ on('addForm', 'submit', async () => {
   tell('Confirm in your wallet…');
   await wait(await wallet().sendTransaction({ to: ring.address, value }));
   $('addAmt').value = '';
-  await refresh();
+  await refresh(true);
   tell('Money added.');
 });
 on('moveForm', 'submit', async () => {
@@ -284,7 +315,7 @@ on('recStop', 'click', async () => {
     tell('The recovery is stopped. Your new paper key replaces the old one.');
   });
 });
-on('recFinish', 'click', async () => { await ready(); tell('Confirm in your wallet…'); await wait(await wallet().writeContract({ address: ring.address, abi, functionName: 'finishRecovery' })); await refresh(); tell('Recovery finished. The new keys are in charge.'); });
+on('recFinish', 'click', async () => { await ready(); tell('Confirm in your wallet…'); await wait(await wallet().writeContract({ address: ring.address, abi, functionName: 'finishRecovery' })); await refresh(true); tell('Recovery finished. The new keys are in charge.'); });
 on('forget', 'click', () => {
   if (!confirm('Remove this vault from this device? You need the backup file and its passphrase to use it again here.')) return;
   forget(ring.id); ring = undefined; start();
@@ -343,6 +374,11 @@ function showNet() {
 }
 function start() { clearTimeout(timer); ring = vault = draft = undefined; view('start'); showNet(); }
 $('net').addEventListener('change', (e) => { chainId = Number(e.target.value); start(); if (account) useChain().catch((x) => tell(plain(x), true)); });
-on('connect', 'click', connect);
+on('connect', 'click', openMenu);
+on('walletClose', 'click', () => $('wallets').close());
+on('disconnect', 'click', () => { leave(); $('wallets').close(); });
 $('net').value = String(chainId);
 start();
+if (location.hash === '#connect') { history.replaceState(null, '', location.pathname); openMenu(); }
+// Come back connected, without asking again
+setTimeout(() => { const x = !account && wallets().find((y) => y.provider && y.id === localStorage.getItem(USED)); if (x) use(x, true).catch(() => {}); }, 400);

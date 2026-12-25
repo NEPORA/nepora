@@ -9,7 +9,6 @@ dd { margin: 0; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabu
 .side { display: grid; gap: 24px; }
 .panel { min-width: 0; padding: 24px; background: var(--white); border: 1.5px solid var(--ink); border-radius: 10px; }
 .app h2, dialog h2 { font-size: 1.25rem; margin: 0; }
-.line { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .said { display: grid; gap: 18px; margin-top: 18px; max-height: 68vh; overflow-y: auto; align-content: start; padding-right: 8px; }
 .said li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
 .said .flag { width: 40px; height: 32px; margin: 3px 0 0 2px; }
@@ -27,8 +26,6 @@ dd { margin: 0; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabu
 .list table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 1rem; }
 .list td { padding: 5px 0; } .list td + td { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { color: var(--ink-2); }
-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 28px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); }
-dialog::backdrop { background: rgb(10 40 49 / .6); }
 dialog .form { max-width: none; gap: 12px; }
 dialog .notice { margin: 8px 0; }
 dialog .tick input { width: 22px; min-height: 22px; margin: 2px 0 0; padding: 0; }
@@ -36,5 +33,4 @@ dialog .tick input { width: 22px; min-height: 22px; margin: 2px 0 0; padding: 0;
 #ruleFields { display: grid; gap: 4px; }
 #ruleFields label { display: grid; grid-template-columns: 1fr 110px; gap: 16px; align-items: center; font-weight: 500; }
 #ruleFields input { margin: 0; min-height: 42px; text-align: right; }
-.say:empty { display: none; } .say { font-weight: 650; } .say.bad { color: var(--gate-dark); }
 @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .said { max-height: 52vh; } .top-tools .btn { padding: 0 12px; } .brand span { display: none; } }

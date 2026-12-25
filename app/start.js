@@ -25,7 +25,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET') {
     if (pathname === '/api/state') return json(res, 200, state());
     if (pathname === '/api/rules') return json(res, 200, RULES);
-    const f = FILES[pathname];
+    const f = FILES[pathname] ?? (/^\/assets\/wallets\/[a-z]+\.svg$/.test(pathname) ? [site, pathname.slice(1)] : undefined);
     if (!f) return res.writeHead(404).end('Not found');
     if (pathname === '/') res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'");
     return fs.readFile(path.join(...f), (e, data) => (e ? res.writeHead(404).end('Not found') : res.writeHead(200, { 'content-type': TYPES[path.extname(f[1])], 'cache-control': 'no-cache' }).end(data)));
