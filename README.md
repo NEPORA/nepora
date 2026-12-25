@@ -34,6 +34,8 @@ All limits are under **Rules** in the app.
 
 Under **Rules**, enter the address of any OpenAI-style endpoint and a model name. For [Ollama](https://ollama.com) on your own computer, use `http://localhost:11434/v1`. If the endpoint needs a key, set `NEPORA_MODEL_KEY` before you start the app. The key is never saved. The model sees numbers about the token and nothing about you.
 
+Pick a capable model. In our test, a very small one (Qwen2.5 1.5B) answered in the right form but judged badly: it called a token that nobody had sold yet 87% safe. The built-in rules are a better choice than a model that small. An answer the app cannot read counts as a no.
+
 ### Trade with real money
 
 1. Open **Wallet** and make the agents' wallet. Its key is encrypted with your passphrase and stays in `app/data`. Back that folder up.
