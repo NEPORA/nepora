@@ -31,25 +31,35 @@ const ROLE = {
   sounder: 'You are Sounder. Judge whether real demand for this token is likely to last for the next hour. "sure" is how sure you are that buying now is worth it.',
   warden: 'You are Warden. Look for reasons to refuse. "sure" is how sure you are that a small trade is safe enough to try.',
 };
+const FORM = 'Reply with one JSON object and nothing else. It has two keys: "sure", a whole number from 0 (not at all) to 100 (completely), and "say", one short sentence with your reason. Judge the numbers you are given.';
+/** Reads {"sure": 70, "say": "…"}, also without braces. Anything vaguer counts as no answer: never guess a number out of prose. */
+export function readAnswer(text) {
+  const sure = String(text).match(/["']sure["']\s*:\s*["']?(\d{1,3}(?:\.\d+)?)\s*%?["']?\s*(?=[,}\n]|$)/);
+  if (!sure || Number(sure[1]) > 100) return null;
+  const say = String(text).match(/["']say["']\s*:\s*"((?:[^"\\]|\\.)*)"/)?.[1] ?? '';
+  return { sure: Math.round(Number(sure[1])), say: say.replace(/\\(["\\/])/g, '$1').replace(/\\[a-z]/g, ' ').replace(/\s+/g, ' ').slice(0, 240) };
+}
 /** Asks any OpenAI-style endpoint, including one on this computer such as Ollama. Only numbers are sent, never the token's own words. */
 async function ask(role, m) {
   const key = process.env.NEPORA_MODEL_KEY;
-  const res = await fetch(model.url + '/chat/completions', {
-    method: 'POST', signal: AbortSignal.timeout(45_000), redirect: 'error',
-    headers: { 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) },
-    body: JSON.stringify({
-      model: model.name,
-      messages: [
-        { role: 'system', content: `${ROLE[role]} Most new tokens lose almost everything. Answer with JSON only: {"sure": 0 to 100, "say": "one short sentence with your reason"}` },
-        { role: 'user', content: JSON.stringify({ minutesOld: m.minutes, buys: m.buys, sells: m.sells, buyers: m.buyers, sellers: m.sellers, holders: m.holders, priceChangePercent: m.change, ethInPool: Number(m.pool.toFixed(3)), feePercent: m.fee, roundTripLossPercent: m.roundTrip, creatorHoldsPercent: m.creator, largestHolderPercent: m.largest, topTenPercent: m.ten }) },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`the model answered with error ${res.status}`);
-  const text = (await res.json()).choices?.[0]?.message?.content ?? '';
-  const out = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? '{}');
-  if (typeof out.sure !== 'number' || !(out.sure >= 0 && out.sure <= 100)) throw new Error('the model gave no clear answer');
-  return { sure: Math.round(out.sure), say: String(out.say ?? '').replace(/\s+/g, ' ').slice(0, 240) };
+  const numbers = JSON.stringify({ minutesOld: m.minutes, buys: m.buys, sells: m.sells, buyers: m.buyers, sellers: m.sellers, holders: m.holders, priceChangePercent: m.change, ethInPool: Number(m.pool.toFixed(3)), feePercent: m.fee, roundTripLossPercent: m.roundTrip, creatorHoldsPercent: m.creator, largestHolderPercent: m.largest, topTenPercent: m.ten });
+  for (let i = 0; i < 2; i++) { // small models sometimes need a second go
+    const res = await fetch(model.url + '/chat/completions', {
+      method: 'POST', signal: AbortSignal.timeout(45_000), redirect: 'error',
+      headers: { 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) },
+      body: JSON.stringify({
+        model: model.name,
+        messages: [
+          { role: 'system', content: `${ROLE[role]} Most new tokens lose almost everything. ${FORM}` },
+          { role: 'user', content: `${numbers}\n\n${i ? 'Your last reply was not a JSON object. ' : ''}Reply only with the JSON object holding "sure" and "say".` },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`the model answered with error ${res.status}`);
+    const answer = readAnswer((await res.json()).choices?.[0]?.message?.content ?? '');
+    if (answer) return answer;
+  }
+  throw new Error('the model gave no clear answer');
 }
 export async function opinion(role, m) {
   if (!model.url) return role === 'sounder' ? sounderRules(m) : wardenRules(m);
