@@ -80,6 +80,8 @@
   const lag = Float32Array.from({ length: N }, rnd);
 
   let w = 0, h = 0, share = 8, shown = 8, at = 0, raf = 0, visible = true, last = 0, mx = 0, my = 0, ex = 0, ey = 0;
+  // On a phone the first shape fits between the words and the slider
+  const gap = { mid: 0, tall: 0 };
   const out = [0, 0, 0];
   function place(s, i, t) {
     let x = s.p[i * 3], y = s.p[i * 3 + 1], z = s.p[i * 3 + 2];
@@ -111,7 +113,7 @@
     const k = calm.matches ? Math.round(at - i0) : at - i0;
     const A = SHAPES[i0], B = SHAPES[i1];
     // The first shape sits beside the headline, the others in the middle
-    const home = (i) => (small ? [w / 2 + (i ? 0 : -w * .03), i ? h * .31 : h * .655, i ? Math.min(w * .3, h * .185) : Math.min(w * .27, h * .125)] : [i ? w * .5 : w * .735, h * .5, i ? Math.min(w * .165, h * .29) : Math.min(w * .145, h * .3)]).map((n, j) => (j === 2 ? n * (SHAPES[i].size ?? 1) : n));
+    const home = (i) => (small ? [w / 2 + (i ? 0 : -w * .03), i ? h * .31 : gap.mid, i ? Math.min(w * .3, h * .185) : Math.min(w * .27, gap.tall * .43)] : [i ? w * .5 : w * .735, h * .5, i ? Math.min(w * .165, h * .29) : Math.min(w * .145, h * .3)]).map((n, j) => (j === 2 ? n * (SHAPES[i].size ?? 1) : n));
     const a = home(i0), b = home(i1), m = smooth((k - .2) / .6);
     const cx = a[0] + (b[0] - a[0]) * m, cy = a[1] + (b[1] - a[1]) * m, s = a[2] + (b[2] - a[2]) * m;
     ctx.clearRect(0, 0, w, h);
@@ -160,6 +162,8 @@
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const top = story.getBoundingClientRect().top, a = document.querySelector('.hero-copy').getBoundingClientRect().bottom - top, b = document.querySelector('.control').getBoundingClientRect().top - top;
+    gap.mid = (a + b) / 2; gap.tall = Math.max(60, b - a);
     read(); draw(calm.matches ? 0 : performance.now() / 1000);
   }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(story);

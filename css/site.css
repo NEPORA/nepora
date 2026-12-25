@@ -254,7 +254,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .chapter:not(.hero) { align-items: end; padding-top: 56svh; }
   .chapter:not(.hero) > .wrap { grid-template-columns: 1fr; gap: 16px; }
   .hero { align-items: stretch; }
-  .hero > .wrap { height: 100%; align-content: space-between; gap: clamp(150px, 25svh, 230px); }
+  .hero > .wrap { height: 100%; align-content: space-between; gap: clamp(170px, 25svh, 230px); }
   .hero-copy { gap: 16px; }
   .hero h1 { font-size: clamp(2rem, 9.4vw, 3rem); }
   .control { padding: 14px 16px; }
