@@ -21,8 +21,12 @@
       <img src="assets/logo.svg" width="25" height="28" alt="">
       <span>NEPORA</span>
     </a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <a class="btn connect" href="vault.html#connect">Connect wallet</a>
+    <div class="social">
+      <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    </div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+    <a class="btn connect" href="vault.html#connect">Connect<span>&nbsp;wallet</span></a>
     <nav id="nav" aria-label="Main">
       <a href="#start">Start</a>
       <a href="#agents">Agents</a>
@@ -30,7 +34,8 @@
       <a href="#risks">Risks</a>
       <a href="#quantum">Quantum</a>
       <a href="#key-check">Key check</a>
-      <a href="#questions">Questions</a>
+      <a href="#token">$NEPORA</a>
+      <a href="docs.html">Docs</a>
     </nav>
   </div>
 </header>
@@ -106,7 +111,7 @@
           <pre><code>npm install
 npm start</code></pre>
           <p>Open <b>localhost:4680</b> in your browser.</p>
-          <a class="more" href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener">Read the code on GitHub</a>
+          <a class="more" href="docs.html#start">Read the full guide</a>
         </div>
       </article>
       <article class="card">
@@ -249,6 +254,23 @@ npm start</code></pre>
     </dl>
   </section>
 
+  <section class="token" id="token">
+    <div class="wrap block token-row">
+      <img src="assets/coin.svg" alt="The $NEPORA coin, with the NEPORA star on its face" width="440" height="440">
+      <div>
+        <h2>$NEPORA</h2>
+        <p class="strong">The coin has not launched yet.</p>
+        <p>There is no contract address today. If someone offers you $NEPORA or sends you an address for it, it is not from us. When the coin exists, its address will be on this page and in the docs.</p>
+        <dl>
+          <div><dt>Name</dt><dd>$NEPORA</dd></div>
+          <div><dt>Contract address</dt><dd>Not launched yet</dd></div>
+          <div><dt>Needed to use NEPORA</dt><dd>No</dd></div>
+        </dl>
+        <a class="more" href="docs.html#token">Read about the coin</a>
+      </div>
+    </div>
+  </section>
+
   <section class="wrap block" id="questions">
     <h2>Questions</h2>
     <div class="faq">
@@ -260,6 +282,7 @@ npm start</code></pre>
       <details><summary>Will the agents make me money?</summary><p>Nobody can promise that. New tokens are very risky and most lose their value. The gate limits how much you can lose. It does not make trades win.</p></details>
       <details><summary>Can the agents open the vault?</summary><p>No. They trade from a separate wallet with its own key. Opening the vault takes your two keys, and the agents have neither.</p></details>
       <details><summary>Is it quantum-proof?</summary><p>No one can honestly say that. The one-time key uses hash-based signatures, which no known quantum attack can forge. The agents’ trading wallet is an ordinary wallet and does not have that protection.</p></details>
+      <details><summary>Is there a $NEPORA coin?</summary><p>Not yet. Nothing on this site needs it, and there is no address to buy. Treat any $NEPORA you see for sale today as fake.</p></details>
       <details><summary>What if I lose both keys and the paper key?</summary><p>Then nobody can open your vault, including us. That is the cost of a vault with no administrator.</p></details>
     </div>
   </section>
@@ -272,8 +295,15 @@ npm start</code></pre>
 
 <footer>
   <div class="wrap foot">
-    <p class="foot-name">NEPORA</p>
-    <p>The examples on this page use pretend money and made-up tokens. NEPORA is not affiliated with Robinhood. Nothing here is financial advice. <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener">Code on GitHub</a></p>
+    <div class="foot-row">
+      <a class="brand" href="./" aria-label="NEPORA home"><img src="assets/logo.svg" width="25" height="28" alt=""><span>NEPORA</span></a>
+      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a></p>
+      <div class="social">
+      <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    </div>
+    </div>
+    <p>The examples on this page use pretend money and made-up tokens. NEPORA is not affiliated with Robinhood. Nothing here is financial advice.</p>
   </div>
 </footer>
 

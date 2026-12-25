@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs | NEPORA</title>
+<meta name="description" content="How to run the NEPORA agents, make a vault, set your limits and recover your keys.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/docs.css">
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="NEPORA home">
+      <img src="assets/logo.svg" width="25" height="28" alt="">
+      <span>NEPORA</span>
+    </a>
+    <div class="social">
+      <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    </div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+    <a class="btn connect" href="vault.html#connect">Connect<span>&nbsp;wallet</span></a>
+    <nav id="nav" aria-label="Main">
+      <a href="./">Home</a>
+      <a href="./#agents">Agents</a>
+      <a href="vault.html">Vault</a>
+      <a href="./#token">$NEPORA</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs-body">
+  <details class="toc" open>
+    <summary>Contents</summary>
+    <div id="toc">
+      <p>Begin</p><ul><li><a href="#overview">What NEPORA is</a></li><li><a href="#start">Quick start</a></li></ul>
+      <p>Agents</p><ul><li><a href="#agents">The four agents</a></li><li><a href="#checks">The seven checks</a></li><li><a href="#rules">Your trading limits</a></li><li><a href="#model">Use an AI model</a></li><li><a href="#real">Trade with real money</a></li></ul>
+      <p>Vault</p><ul><li><a href="#vault">Make a vault</a></li><li><a href="#move">Move money out</a></li><li><a href="#recover">Backups and recovery</a></li><li><a href="#wallets">Wallets and networks</a></li><li><a href="#contracts">Contracts</a></li></ul>
+      <p>Good to know</p><ul><li><a href="#quantum">Quantum computers</a></li><li><a href="#risks">What you can lose</a></li><li><a href="#fees">Costs</a></li><li><a href="#token">$NEPORA</a></li></ul>
+      <p>Help</p><ul><li><a href="#help">When something goes wrong</a></li><li><a href="#links">Official links</a></li></ul>
+    </div>
+  </details>
+  <main id="main">
+    <h1>Docs</h1>
+    <p class="intro">How to run the agents, make a vault, set your limits and get your money back out.</p>
+    <section id="overview">
+<h2>What NEPORA is</h2>
+<p>NEPORA is two tools for Robinhood Chain that work together.</p>
+<ul><li><b>The agents</b> are a free app on your own computer. Four AI agents find, judge and trade new tokens within limits you set.</li>
+<li><b>The vault</b> is a contract of your own. It holds the money the agents must not reach, and every move out needs two keys.</li></ul>
+<p>You keep most of your money in the vault and let a little through for the agents. If every trade fails, you lose only what you let through.</p>
+<p class="tip"><b>New code, not audited.</b> Nobody outside NEPORA has reviewed it, and a bug could lose your funds. Start with pretend money and the testnet, then use only what you can afford to lose.</p>
+    </section>
+    <section id="start">
+<h2>Quick start</h2>
+<p>You need a computer with <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer. You do not need an account, a wallet or an API key to try the agents.</p>
+<ol><li><a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">Download NEPORA</a> and unzip it.</li>
+<li>Open a terminal in its <code>app</code> folder and run:<pre><code>npm install
+npm start</code></pre></li>
+<li>Open <code>http://localhost:4680</code> in your browser.</li></ol>
+<p>If you use Git, you can clone it instead:</p>
+<pre><code>git clone https://github.com/NEPORA/nepora.git
+cd nepora/app
+npm install
+npm start</code></pre>
+<p>The app starts with 1 ETH of pretend money and real prices. The agents stop when you close the terminal or your computer sleeps.</p>
+    </section>
+    <section id="agents">
+<h2>The four agents</h2>
+<div class="scroll"><table><thead><tr><th>Agent</th><th>Job</th></tr></thead><tbody>
+<tr><td>Lookout</td><td>Finds new launches on the Pons launchpad and waits three minutes before the first look.</td></tr>
+<tr><td>Sounder</td><td>Measures demand and says how sure it is that a trade is worth it.</td></tr>
+<tr><td>Warden</td><td>Looks for a reason to refuse and says how sure it is that a trade is safe enough.</td></tr>
+<tr><td>Pilot</td><td>Buys only when Sounder and Warden are both sure enough. Sells on a fall, a rise or a time limit.</td></tr>
+</tbody></table></div>
+<p>Most new tokens are refused. That is normal, because many have no real market or cannot be sold again.</p>
+    </section>
+    <section id="checks">
+<h2>The seven checks</h2>
+<p>These run in code before any AI model is asked. One failure is a refusal, and no agent can overrule it.</p>
+<div class="scroll"><table><thead><tr><th>Check</th><th>Passes when</th></tr></thead><tbody>
+<tr><td>Loss if sold right back</td><td>15% or less</td></tr>
+<tr><td>Fee on each trade</td><td>5% or less</td></tr>
+<tr><td>Creator holds</td><td>5% or less</td></tr>
+<tr><td>Largest holder</td><td>10% or less</td></tr>
+<tr><td>Top ten holders</td><td>35% or less</td></tr>
+<tr><td>ETH in the pool</td><td>1 ETH or more</td></tr>
+<tr><td>Creator’s launches in two hours</td><td>2 or fewer</td></tr>
+</tbody></table></div>
+    </section>
+    <section id="rules">
+<h2>Your trading limits</h2>
+<p>Open <b>Rules</b> in the app to change these. The agents cannot change them.</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>At the start</th></tr></thead><tbody>
+<tr><td>Size of one trade</td><td>5% of the budget</td></tr>
+<tr><td>Open trades at once</td><td>3</td></tr>
+<tr><td>Sell when down</td><td>25%</td></tr>
+<tr><td>Sell when up</td><td>60%</td></tr>
+<tr><td>Sell after</td><td>60 minutes</td></tr>
+<tr><td>Stop buying for the day after losing</td><td>20% of the budget</td></tr>
+<tr><td>Sounder and Warden must be this sure</td><td>60%</td></tr>
+<tr><td>Worst price in a real trade</td><td>10% below the quote</td></tr>
+<tr><td>Most ETH to use for real</td><td>0.05 ETH</td></tr>
+</tbody></table></div>
+<p>A stop is not a guarantee. A price can fall past it in one step, and nobody can sell a token when its pool is empty.</p>
+    </section>
+    <section id="model">
+<h2>Use an AI model</h2>
+<p>Without a model, the agents use built-in rules, which cost nothing. To add one, open <b>Rules</b> and enter the address of any OpenAI-style endpoint and a model name.</p>
+<ul><li><b>On your own computer:</b> with <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>, use <code>http://localhost:11434/v1</code>.</li>
+<li><b>Online:</b> set <code>NEPORA_MODEL_KEY</code> to your key before you start the app. The key is never saved. Your provider may charge you.</li></ul>
+<p>The model sees numbers about the token and nothing about you. Pick a capable one: in our test, a very small model called a token that nobody had sold yet 87% safe. The built-in rules are a better choice than that.</p>
+    </section>
+    <section id="real">
+<h2>Trade with real money</h2>
+<ol><li>Open <b>Wallet</b> in the app and make the agents’ wallet. Its key is locked with your passphrase and stays in <code>app/data</code>. Back that folder up.</li>
+<li>Send the wallet a small amount of ETH on Robinhood Chain, for example from your vault.</li>
+<li>Switch to real money and press <b>Start buying</b>.</li></ol>
+<p>The agents can only sell while the app is open and online. This wallet is an ordinary wallet with one key, so keep little in it.</p>
+    </section>
+    <section id="vault">
+<h2>Make a vault</h2>
+<ol><li>Open the <a href="vault.html">vault page</a> and stay on <b>Testnet</b> for your first try.</li>
+<li>Press <b>Make a vault</b> and choose a passphrase of at least 12 characters. Nobody can reset it.</li>
+<li>Connect your wallet.</li>
+<li>Write the paper key on paper. It is shown only once.</li>
+<li>Confirm in your wallet. You pay only the network’s gas.</li>
+<li>Download the backup file and keep it somewhere else, before you add money.</li></ol>
+<h3>The three keys</h3>
+<div class="scroll"><table><thead><tr><th>Key</th><th>Where it is</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Everyday key</td><td>Your wallet</td><td>Half of every move</td></tr>
+<tr><td>One-time key</td><td>Your browser, locked with your passphrase</td><td>The other half. Replaced after each use</td></tr>
+<tr><td>Paper key</td><td>Your paper</td><td>Starts a 30-day recovery</td></tr>
+</tbody></table></div>
+    </section>
+    <section id="move">
+<h2>Move money out</h2>
+<ol><li>Open your vault and connect the wallet that owns it.</li>
+<li>Under <b>Let money through</b>, enter the address and the amount. To send a token, open <b>Send a token instead of ETH</b> and add its address.</li>
+<li>Enter your passphrase, press <b>Open the gate</b> and confirm in your wallet.</li></ol>
+<p>If a move was signed but did not go through, use <b>Send it again</b>. Do not sign a different one, because signing twice with the same one-time key makes that key weaker.</p>
+    </section>
+    <section id="recover">
+<h2>Backups and recovery</h2>
+<ul><li><b>New device:</b> choose <b>Open a backup file</b> on the vault page. You need the passphrase and your wallet.</li>
+<li><b>Lost wallet, device or passphrase:</b> choose <b>Recover with a paper key</b> and connect the wallet that should own the vault. The recovery can be finished after 30 days.</li>
+<li><b>A recovery you did not start:</b> open the vault and press <b>Stop the recovery</b>. It takes both of your keys, and you get a new paper key.</li></ul>
+<p>If you lose your keys and the paper key, nobody can open the vault, including us.</p>
+    </section>
+    <section id="wallets">
+<h2>Wallets and networks</h2>
+<p>The vault page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby and other Ethereum wallets in your browser. The wallet must be able to use Robinhood Chain, and not all of them offer the testnet. On a phone, open NEPORA in your wallet app’s own browser.</p>
+<div class="scroll"><table><thead><tr><th>Network</th><th>Chain ID</th><th>ETH there</th></tr></thead><tbody>
+<tr><td>Robinhood Chain</td><td>4663</td><td>Real money</td></tr>
+<tr><td>Robinhood Chain Testnet</td><td>46630</td><td>Free, worth nothing</td></tr>
+</tbody></table></div>
+<p>Free test ETH comes from the <a href="https://faucet.testnet.chain.robinhood.com" target="_blank" rel="noopener">Robinhood Chain faucet</a>.</p>
+    </section>
+    <section id="contracts">
+<h2>Contracts</h2>
+<p>The vault has no administrator, pause, upgrade or fee. It cannot be changed after it is made, which also means a bug in it cannot be fixed.</p>
+<ul><li><a href="https://github.com/NEPORA/nepora/blob/main/contracts/NeporaVault.sol" target="_blank" rel="noopener">NeporaVault</a> is the vault itself. Each person has their own.</li>
+<li><a href="https://github.com/NEPORA/nepora/blob/main/contracts/NeporaFactory.sol" target="_blank" rel="noopener">NeporaFactory</a> makes vaults from one official address. It has no owner and no power over them.</li></ul>
+<div class="scroll"><table><thead><tr><th>NeporaFactory on</th><th>Address</th></tr></thead><tbody>
+<tr><td>Robinhood Chain</td><td>Not deployed yet</td></tr>
+<tr><td>Robinhood Chain Testnet</td><td>Not deployed yet</td></tr>
+</tbody></table></div>
+<p>Until the factory is deployed, your own wallet puts your vault on the network directly.</p>
+    </section>
+    <section id="quantum">
+<h2>Quantum computers</h2>
+<p>An ordinary wallet has one kind of key. A large enough quantum computer could work out its private key from the public one. No such machine exists yet, and nobody knows when one will.</p>
+<p>The vault’s one-time key is a Winternitz signature over keccak256. It is built on hashes, and no known quantum attack can forge it. That does not make NEPORA quantum-proof: the agents’ wallet and your everyday key are still ordinary keys.</p>
+<p>The <a href="./#key-check">key check</a> shows whether an Ethereum address has already made its public key visible.</p>
+    </section>
+    <section id="risks">
+<h2>What you can lose</h2>
+<div class="scroll"><table><thead><tr><th>If this happens</th><th>You could lose</th></tr></thead><tbody>
+<tr><td>One token goes to zero</td><td>The size of that trade</td></tr>
+<tr><td>Every trade fails</td><td>What you let through</td></tr>
+<tr><td>The agents’ key is stolen</td><td>What you let through</td></tr>
+<tr><td>Only your everyday key is stolen</td><td>Nothing from the vault</td></tr>
+<tr><td>Both vault keys are stolen</td><td>Everything in the vault</td></tr>
+<tr><td>The contract has a bug</td><td>Possibly everything in the vault</td></tr>
+</tbody></table></div>
+<p>NEPORA will never ask for your passphrase, private key, recovery phrase or paper key.</p>
+    </section>
+    <section id="fees">
+<h2>Costs</h2>
+<ul><li><b>NEPORA:</b> nothing.</li><li><b>Network:</b> gas for each transaction.</li><li><b>Trades:</b> the fee of each token’s own pool, often 1% to 5%.</li><li><b>AI model:</b> your provider’s price, or nothing with the built-in rules or a local model.</li></ul>
+    </section>
+    <section id="token">
+<h2>$NEPORA</h2>
+<p>The $NEPORA coin has not launched. There is no contract address, sale or airdrop today, so treat any $NEPORA you see now as fake.</p>
+<p>You do not need it for the agents or the vault. When it launches, its address will be listed here and on the <a href="./#token">main page</a>. The vault factory is not a token, so do not send money to it.</p>
+    </section>
+    <section id="help">
+<h2>When something goes wrong</h2>
+<div class="faq">
+<details><summary>npm is not recognized</summary><p>Node.js is not installed, or the terminal was open before you installed it. Install it, then open a new terminal.</p></details>
+<details><summary>The agents buy nothing</summary><p>Usually no launch has passed the checks yet. Also look at whether buying is paused at the top of the app.</p></details>
+<details><summary>My wallet will not switch to Robinhood Chain</summary><p>Some wallets do not support it. Try another wallet from the list.</p></details>
+<details><summary>Not enough ETH</summary><p>Gas is paid in ETH on Robinhood Chain. ETH on another network does not count.</p></details>
+<details><summary>Port 4680 is already in use</summary><p>The app may already be open. To use another port, set <code>PORT</code> before you start it.</p></details>
+</div>
+    </section>
+    <section id="links">
+<h2>Official links</h2>
+<div class="scroll"><table><tbody>
+<tr><td>Website</td><td><a href="./">nepora-app.netlify.app</a></td></tr>
+<tr><td>GitHub</td><td><a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener">github.com/NEPORA/nepora</a></td></tr>
+<tr><td>X</td><td>Not open yet</td></tr>
+</tbody></table></div>
+<p>NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap foot">
+    <div class="foot-row">
+      <a class="brand" href="./" aria-label="NEPORA home"><img src="assets/logo.svg" width="25" height="28" alt=""><span>NEPORA</span></a>
+      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a></p>
+      <div class="social">
+      <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    </div>
+    </div>
+    <p>NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
+  </div>
+</footer>
+<script src="js/docs.js"></script>
+</body>
+</html>
