@@ -1,7 +1,6 @@
 'use strict';
 
 const TOTAL = 10;          // pretend ETH
-const MAX_SHARE = 25;      // most the gate lets through, in percent
 const TRADE_SHARE = 0.05;  // one trade uses 5% of the agents' money
 const $ = (id) => document.getElementById(id);
 const eth = (n) => n.toFixed(n > 0 && n < 0.1 ? 3 : 2) + ' ETH';
@@ -21,133 +20,10 @@ menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open'))
 nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-/* The lock */
-const canvas = $('water');
-const ctx = canvas.getContext('2d');
-const lock = { w: 0, h: 0, shown: 1, gate: 0, visible: true, raf: 0, last: 0 };
-
-function sizeLock() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  lock.w = canvas.clientWidth;
-  lock.h = canvas.clientHeight;
-  canvas.width = Math.round(lock.w * dpr);
-  canvas.height = Math.round(lock.h * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawLock(0);
-}
-
-const swell = (x, t) => Math.sin(x / 70 + t * 1.1) * 3 + Math.sin(x / 31 - t * 0.8) * 1.4;
-
-function water(x0, x1, y, t, colour) {
-  ctx.beginPath();
-  ctx.moveTo(x0, lock.h);
-  for (let x = x0; x < x1; x += 6) ctx.lineTo(x, y + swell(x, t));
-  ctx.lineTo(x1, y + swell(x1, t));
-  ctx.lineTo(x1, lock.h);
-  ctx.fillStyle = colour;
-  ctx.fill();
-}
-
-const FLAGS = [
-  (w, h) => { box('#f6be2c', 0, 0, w, h); ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.27, 0, 7); ctx.fillStyle = '#0a2831'; ctx.fill(); },
-  (w, h) => { box('#fff', 0, 0, w, h); box('#0f6d86', 0, 0, w / 4, h); box('#0f6d86', w / 2, 0, w / 4, h); },
-  (w, h) => { box('#e8441f', 0, 0, w, h); box('#fff', 0, h * 0.34, w, h * 0.32); },
-  (w, h) => { box('#fff', 0, 0, w, h); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fillStyle = '#0a2831'; ctx.fill(); },
-];
-function box(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
-
-function boat(x, y, s, tilt, flag) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.beginPath();
-  ctx.moveTo(-s * 0.5, -s * 0.2);
-  ctx.lineTo(s * 0.5, -s * 0.2);
-  ctx.lineTo(s * 0.34, s * 0.14);
-  ctx.lineTo(-s * 0.36, s * 0.14);
-  ctx.closePath();
-  ctx.fillStyle = '#0a2831';
-  ctx.fill();
-  box('#0a2831', -s * 0.3, -s * 1.25, Math.max(2, s * 0.045), s * 1.1);
-  ctx.translate(-s * 0.26, -s * 1.25);
-  FLAGS[flag](s * 0.62, s * 0.48);
-  ctx.strokeStyle = '#0a2831';
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(0, 0, s * 0.62, s * 0.48);
-  ctx.restore();
-}
-
-function drawLock(t) {
-  const { w, h, shown, gate } = lock;
-  const small = w <= 560;
-  const gx = w * (small ? 0.5 : 0.58);
-  const gw = small ? 14 : 22;
-  const boatSize = small ? 30 : Math.min(76, w * 0.056);
-  const top = 34;
-  const vaultY = top + 22 + (shown / 100) * h * 0.5;
-  const lowest = h - (small ? 76 : 104);
-  const highest = Math.max(vaultY + 20, boatSize * 1.35);
-  const workY = lowest - (shown / MAX_SHARE) * (lowest - highest);
-
-  ctx.clearRect(0, 0, w, h);
-  water(0, gx, vaultY, t, '#0b5366');
-  water(gx, w, workY, t + 9, '#0f6d86');
-
-  // Water pouring under the raised gate
-  if (gate > 0.02) {
-    const g = 46 * gate;
-    ctx.fillStyle = '#cfe3ea';
-    for (let i = 0; i < 6; i++) {
-      const run = ((t * 1.7 + i / 6) % 1) * (small ? 70 : 170);
-      ctx.globalAlpha = gate * (1 - run / (small ? 70 : 170));
-      ctx.fillRect(gx + gw / 2 + run, h - 6 - (i % 3 + 1) * g / 4, small ? 16 : 34, 3);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  const room = w - gx - gw;
-  for (let i = 0; i < 4; i++) {
-    const x = gx + gw + room * (i + 0.5) / 4;
-    boat(x, workY + swell(x, t + 9), boatSize, Math.sin(t * 0.9 + i * 1.7) * 0.045, i);
-  }
-
-  // The gate: a post on each side of a red leaf that lifts
-  const lift = 46 * gate;
-  box('#e8441f', gx - gw / 2, top - lift * 0.6, gw, h - top - lift * 0.4);
-  box('#b32f10', gx - gw / 2, top - lift * 0.6, 4, h - top - lift * 0.4);
-  box('#0a2831', gx - gw / 2 - 12, top - 14 - lift * 0.35, gw + 24, 10);
-}
-
-function tick(now) {
-  const dt = Math.min((now - lock.last) / 1000, 0.05);
-  lock.last = now;
-  const gap = state.share - lock.shown;
-  lock.shown += gap * Math.min(1, dt * 2.4);
-  const want = Math.min(1, Math.abs(gap) / 1.5);
-  lock.gate += (want - lock.gate) * Math.min(1, dt * 7);
-  drawLock(now / 1000);
-  lock.raf = requestAnimationFrame(tick);
-}
-
-function runLock() {
-  cancelAnimationFrame(lock.raf);
-  if (calm.matches) {
-    lock.shown = state.share;
-    lock.gate = 0;
-    drawLock(0);
-  } else if (lock.visible) {
-    lock.last = performance.now();
-    lock.raf = requestAnimationFrame(tick);
-  }
-}
-new ResizeObserver(sizeLock).observe(canvas);
-new IntersectionObserver(([e]) => { lock.visible = e.isIntersecting; runLock(); }).observe(canvas);
-calm.addEventListener('change', runLock);
-
+/* The gate */
 $('share').addEventListener('input', (e) => {
   state.share = Number(e.target.value);
   showShare();
-  if (calm.matches) runLock();
 });
 
 function showShare() {
@@ -155,7 +31,8 @@ function showShare() {
   $('shareOut').textContent = state.share + '%';
   $('vaultAmt').textContent = rest;
   $('workAmt').textContent = eth(working());
-  $('worst').innerHTML = `If every trade went to zero, you would still have <b>${rest}</b>.`;
+  $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b>.`;
+  setGate(state.share);
   showRisk();
   showVerdict();
   showTanks();
