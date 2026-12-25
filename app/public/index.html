@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEPORA agents</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/vault.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b5366" d="M2 8h11v20H2z"/><path fill="#0b5366" d="M19 19h11v9H19z"/><path fill="#e8441f" d="M14 3h4v25h-4z"/></svg><span>NEPORA</span></span>
+  <div class="top-tools">
+    <button class="btn quiet" id="openWallet" type="button">Wallet</button>
+    <button class="btn quiet" id="openRules" type="button">Rules</button>
+    <button class="btn" id="pause" type="button">Pause buying</button>
+  </div>
+</div></header>
+<main class="wrap app">
+  <p id="problem" class="status bad" role="status" hidden></p>
+  <section class="money" aria-label="Money">
+    <div class="big"><span id="modeText"></span><strong id="total"></strong></div>
+    <dl><div><dt>Free</dt><dd id="cash"></dd></div><div><dt>In open trades</dt><dd id="open"></dd></div><div><dt>Result today</dt><dd id="today"></dd></div><div><dt>One trade</dt><dd id="trade"></dd></div></dl>
+  </section>
+  <div class="cols">
+    <section class="panel"><h2>The room</h2><ol id="room" class="said" tabindex="0" aria-label="What the agents say"></ol></section>
+    <div class="side">
+      <section class="panel"><div class="line"><h2>Open trades</h2><button class="link" id="sellAll" type="button" hidden>Sell everything</button></div><ul id="positions" class="list"></ul></section>
+      <section class="panel"><h2>Watching</h2><ul id="tokens" class="list"></ul></section>
+      <section class="panel"><h2>Finished trades</h2><ul id="history" class="list"></ul></section>
+    </div>
+  </div>
+</main>
+
+<dialog id="rules"><form id="rulesForm" class="form"><div class="line"><h2>Rules</h2><button class="link" type="button" data-close>Close</button></div>
+  <div id="ruleFields"></div>
+  <h2>AI model</h2>
+  <p>Leave this empty to let Sounder and Warden use built-in rules. Any OpenAI-style address works, including Ollama on this computer. A model only sees numbers about the token. It never sees your keys, limits or history.</p>
+  <label for="mUrl">Address</label><input id="mUrl" autocomplete="off" placeholder="http://localhost:11434/v1">
+  <label for="mName">Model name</label><input id="mName" autocomplete="off">
+  <p id="mKey"></p>
+  <p class="say" role="status"></p>
+  <div class="choices"><button class="btn" type="submit">Save rules</button><button class="btn quiet" type="button" id="reset">Restart pretend money</button></div>
+</form></dialog>
+
+<dialog id="walletBox"><div class="form"><div class="line"><h2>The agents’ wallet</h2><button class="link" type="button" data-close>Close</button></div>
+  <p>Only for real trades. The key is made on this computer and locked with your passphrase. Send it only what the agents may lose, for example from <a href="/vault.html" target="_blank">your vault</a>.</p>
+  <p id="wAddr" class="addr"></p><p id="wBal"></p>
+  <form id="wForm" class="form"><label for="wPass">Passphrase, at least 12 characters</label><input id="wPass" type="password" autocomplete="off"><button class="btn" type="submit" id="wGo"></button></form>
+  <div id="wOpen">
+    <form id="realForm" class="form notice"><h2>Trade with real money</h2><p>New tokens usually lose most of their value, and an exit can fail when nobody is left to buy. The agents only sell while this app is running and online. Nobody outside NEPORA has reviewed this code.</p><label class="tick"><input type="checkbox" id="wYes"> I understand that I could lose everything in this wallet.</label><div class="choices"><button class="btn" type="submit" id="realGo">Switch to real money</button></div></form>
+    <button class="btn quiet" type="button" id="paperGo">Back to pretend money</button>
+    <form id="outForm" class="form"><label for="wTo">Send all ETH to, such as your vault</label><input id="wTo" autocomplete="off" spellcheck="false" placeholder="0x…"><button class="btn quiet" type="submit">Send it out</button></form>
+    <button class="link" type="button" id="wLock">Lock the wallet</button>
+  </div>
+  <p class="say" role="status"></p>
+</div></dialog>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="f-lookout" viewBox="0 0 40 32"><path fill="#f6be2c" d="M0 0h40v32H0z"/><circle cx="20" cy="16" r="8.5" fill="#0a2831"/></symbol>
+  <symbol id="f-sounder" viewBox="0 0 40 32"><path fill="#fff" d="M0 0h40v32H0z"/><path fill="#0f6d86" d="M0 0h10v32H0zM20 0h10v32H20z"/></symbol>
+  <symbol id="f-warden" viewBox="0 0 40 32"><path fill="#e8441f" d="M0 0h40v32H0z"/><path fill="#fff" d="M0 11h40v10H0z"/></symbol>
+  <symbol id="f-pilot" viewBox="0 0 40 32"><path fill="#fff" d="M0 0h40v32H0z"/><path fill="#0a2831" d="M0 0l40 32H0z"/></symbol>
+</svg>
+<script src="/app.js"></script>
+</body></html>

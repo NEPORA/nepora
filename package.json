@@ -1,0 +1,22 @@
+{
+  "name": "nepora",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node contracts/build.mjs && node src/build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@ethereumjs/block": "^10.2.0",
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/evm": "^10.2.0",
+    "@ethereumjs/statemanager": "^10.2.0",
+    "@ethereumjs/tx": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@ethereumjs/vm": "^10.2.0",
+    "esbuild": "^0.28.2",
+    "solc": "^0.8.30",
+    "viem": "^2.58.15"
+  }
+}

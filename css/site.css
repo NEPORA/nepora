@@ -56,7 +56,7 @@ section { scroll-margin-top: 0; }
 .top-row { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; font-stretch: 120%; letter-spacing: -.01em; font-size: 1.125rem; }
 .brand svg { width: 30px; height: 30px; }
-nav { display: flex; gap: 26px; }
+nav { display: flex; gap: 24px; }
 nav a { text-decoration: none; font-size: .975rem; font-weight: 500; padding-block: 10px; }
 nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .menu-btn { display: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
@@ -83,6 +83,16 @@ input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3
 input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #6d929d; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 34px; margin-top: -14px; border-radius: 4px; background: var(--gate); border: 2px solid var(--white); }
 input[type=range]::-moz-range-thumb { width: 14px; height: 30px; border-radius: 4px; background: var(--gate); border: 2px solid var(--white); }
+
+/* Get started */
+.start { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 40px 56px; }
+.start p, .start pre { margin-top: 12px; }
+.start .btn { margin-top: 20px; }
+.start pre { padding: 18px 20px; border-radius: 8px; background: var(--ink); color: var(--white); font: 500 1.0625rem/1.7 ui-monospace, Consolas, monospace; overflow-x: auto; }
+.hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.text-link { font-weight: 600; text-underline-offset: 5px; padding-block: 10px; }
+.vault-link { margin-top: 44px; }
+.foot a { color: var(--white); }
 
 /* Agents */
 .crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-bottom: 48px; }
@@ -191,6 +201,7 @@ footer { background: var(--ink); color: #cfe3ea; }
   .checks { border-right: 0; border-bottom: 1px solid var(--line); }
   .risk { gap: 40px; }
   .risk-out { min-height: 0; }
+  .start { grid-template-columns: 1fr; }
   .attack { flex-direction: column; align-items: flex-start; }
   .menu-btn { display: block; }
   nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: 4px 20px 20px; background: var(--sky); border-bottom: 1.5px solid var(--ink); }

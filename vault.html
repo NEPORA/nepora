@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PicrIG69iOEZPVIV2Slf2ILwwzUZYQ7O58K8DK6SWWw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://robinhood-sepolia-rpc.publicnode.com https://robinhood-testnet.drpc.org https://robinhood-rpc.publicnode.com https://robinhood.drpc.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Your vault | NEPORA</title>
+<meta name="description" content="Make a vault on Robinhood Chain that needs your wallet and a one-time hash key for every move.">
+<meta name="theme-color" content="#cfe3ea">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/vault.css">
+</head>
+<body class="tool">
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="NEPORA home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b5366" d="M2 8h11v20H2z"/><path fill="#0b5366" d="M19 19h11v9H19z"/><path fill="#e8441f" d="M14 3h4v25h-4z"/></svg>
+      <span>NEPORA</span>
+    </a>
+    <div class="top-tools">
+      <label class="sr" for="net">Network</label>
+      <select id="net"><option value="46630">Testnet</option><option value="4663">Robinhood Chain</option></select>
+      <button class="btn" type="button" id="connect">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap desk" id="main">
+  <div id="walletList" class="choices" hidden></div>
+  <p id="status" class="status" role="status" hidden></p>
+  <noscript><p class="status bad">This page needs JavaScript, because your keys are made in your browser.</p></noscript>
+
+  <section id="v-start">
+    <h1>Your vault</h1>
+    <p class="lead">A contract of your own on Robinhood Chain. Every move out needs your wallet and a one-time key that is made on this device.</p>
+    <div id="mine" hidden><h2>On this device</h2><div id="mineList" class="rows"></div></div>
+    <div id="realNote" class="notice" hidden>
+      <h2>This network uses real money</h2>
+      <p>The vault’s code has automated tests, but nobody outside NEPORA has reviewed it. A bug could lose everything inside, and the contract cannot be changed or paused. Try it on the testnet first, then start with an amount you can afford to lose.</p>
+      <label class="tick"><input type="checkbox" id="accept"> I understand that I could lose what I put in.</label>
+    </div>
+    <p id="faucet">The testnet uses free test ETH with no value. Get some from the <a href="https://faucet.testnet.chain.robinhood.com" target="_blank" rel="noopener noreferrer">Robinhood Chain faucet</a>.</p>
+    <div class="choices">
+      <button class="btn" type="button" id="toMake">Make a vault</button>
+      <label class="btn quiet" for="openFile">Open a backup file</label><input class="sr" type="file" id="openFile" accept="application/json,.json">
+      <button class="btn quiet" type="button" id="toRecover">Recover with a paper key</button>
+    </div>
+  </section>
+
+  <section id="v-make" hidden>
+    <h1>Choose a passphrase</h1>
+    <p class="lead">It locks the one-time key on this device. Nobody can reset it for you.</p>
+    <form id="makeForm" class="form">
+      <label for="pass1">Passphrase, at least 12 characters</label><input id="pass1" type="password" autocomplete="new-password">
+      <label for="pass2">The same passphrase again</label><input id="pass2" type="password" autocomplete="new-password">
+      <button class="btn" type="submit">Make my keys</button>
+    </form>
+  </section>
+
+  <section id="v-paper" hidden>
+    <h1>Write down your paper key</h1>
+    <p class="lead">It starts a recovery if you lose your wallet or this device. It is shown only now. Write it on paper and keep it away from your devices.</p>
+    <p id="paperText" class="paper"></p>
+    <p>Vault address: <span id="paperVault" class="addr"></span></p>
+    <form id="paperForm" class="form">
+      <label for="paperCheck">Type the last two groups from your paper</label><input id="paperCheck" type="text" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">I have written it down</button>
+    </form>
+  </section>
+
+  <section id="v-home" hidden>
+    <button class="link" type="button" id="back">All vaults</button>
+    <p class="balance"><span>In the vault on <span id="vNet"></span></span><strong id="vBal"></strong></p>
+    <p class="addr"><span id="vAddr"></span></p>
+    <p class="inline"><button class="link" type="button" id="copy">Copy address</button> <a id="vLink" target="_blank" rel="noopener noreferrer">View on explorer</a></p>
+    <p id="ownerNote" class="owner"></p>
+    <div id="recBox" class="notice" hidden>
+      <h2>A recovery is waiting</h2><p id="recText"></p>
+      <div class="choices"><button class="btn" type="button" id="recStop">Stop the recovery</button><button class="btn quiet" type="button" id="recFinish">Finish the recovery</button></div>
+    </div>
+    <div class="pair">
+      <div>
+        <h2>Let money through</h2>
+        <div id="pendBox" class="notice" hidden><p id="pendText"></p><div class="choices"><button class="btn" type="button" id="pendSend">Send it again</button><button class="btn quiet" type="button" id="pendDrop">Throw it away</button></div></div>
+        <form id="moveForm" class="form">
+          <label for="moveTo">Send to, such as your agents’ wallet</label><input id="moveTo" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+          <label for="moveAmt">Amount</label><input id="moveAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.05">
+          <details><summary>Send a token instead of ETH</summary><label for="moveToken">Token address</label><input id="moveToken" type="text" autocomplete="off" spellcheck="false" placeholder="0x…"></details>
+          <label for="movePass">Passphrase for your one-time key</label><input id="movePass" type="password" autocomplete="current-password">
+          <button class="btn" type="submit">Open the gate</button>
+        </form>
+      </div>
+      <div>
+        <h2>Add ETH</h2>
+        <form id="addForm" class="form"><label for="addAmt">Amount in ETH</label><input id="addAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.1"><button class="btn quiet" type="submit">Add from my wallet</button></form>
+        <h2>Backup</h2>
+        <p>The backup file holds your one-time key, locked with your passphrase. Without it or the paper key, a lost device means a lost vault.</p>
+        <div class="choices"><button class="btn quiet" type="button" id="backup">Download backup file</button><button class="link" type="button" id="forget">Remove from this device</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-recover" hidden>
+    <h1>Recover with your paper key</h1>
+    <p class="lead">Connect the wallet that should own the vault from now on. The recovery waits 30 days. During that time, the old keys can still move money or stop it.</p>
+    <form id="recoverForm" class="form">
+      <label for="recAddr">Vault address</label><input id="recAddr" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+      <label for="recPaper">Paper key</label><input id="recPaper" type="text" autocomplete="off" spellcheck="false">
+      <label for="recPass1">New passphrase, at least 12 characters</label><input id="recPass1" type="password" autocomplete="new-password">
+      <label for="recPass2">The same passphrase again</label><input id="recPass2" type="password" autocomplete="new-password">
+      <button class="btn" type="submit">Continue</button>
+    </form>
+  </section>
+</main>
+<footer><div class="wrap foot"><p>NEPORA never sees your keys and cannot open, freeze or refund a vault. The contract charges nothing. You pay the network’s gas. Not affiliated with Robinhood.</p></div></footer>
+<script src="js/vault.js" integrity="sha256-PicrIG69iOEZPVIV2Slf2ILwwzUZYQ7O58K8DK6SWWw="></script>
+</body>
+</html>

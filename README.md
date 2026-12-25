@@ -1,7 +1,74 @@
 # NEPORA
 
-The NEPORA website: a working model of personal AI trading agents and a quantum-resistant vault for Robinhood Chain.
+Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 
-NEPORA is in development. Everything on the page except the key check is a simulation with pretend money. There is no app to download and no contract to send funds to. Not affiliated with Robinhood. Nothing here is financial advice.
+- **The agents** (`app/`) run on your own computer. They follow new tokens from the Pons launchpad, run seven checks, and trade within your limits. They start with pretend money at real prices.
+- **The vault** (`contracts/NeporaVault.sol`, `vault.html`) holds the money the agents must not reach. Every move out needs your wallet and a one-time hash key made in your browser.
 
-To view it, open `index.html` in a browser.
+> [!WARNING]
+> This is new code that nobody outside NEPORA has reviewed. A bug could lose your funds. New tokens usually lose most of their value. Start with pretend money and the testnet. Nothing here is financial advice, and NEPORA is not affiliated with Robinhood or Pons.
+
+## Run the agents
+
+You need [Node.js](https://nodejs.org) 20.11 or newer.
+
+```
+git clone https://github.com/NEPORA/nepora.git
+cd nepora/app
+npm install
+npm start
+```
+
+Open http://localhost:4680. The agents stop when you close the terminal.
+
+### How they decide
+
+1. **Lookout** finds a launch and waits three minutes.
+2. **Seven checks** run in code: loss if sold right back, fee, creator's share, largest holder, top ten holders, ETH in the pool, and launches by the same creator. One failure is a refusal.
+3. **Sounder** and **Warden** each say how sure they are. They use built-in rules, or an AI model you choose.
+4. **Pilot** buys only when both are sure enough, then sells on a fall, a rise or a time limit.
+
+All limits are under **Rules** in the app.
+
+### Use an AI model
+
+Under **Rules**, enter the address of any OpenAI-style endpoint and a model name. For [Ollama](https://ollama.com) on your own computer, use `http://localhost:11434/v1`. If the endpoint needs a key, set `NEPORA_MODEL_KEY` before you start the app. The key is never saved. The model sees numbers about the token and nothing about you.
+
+### Trade with real money
+
+1. Open **Wallet** and make the agents' wallet. Its key is encrypted with your passphrase and stays in `app/data`. Back that folder up.
+2. Send it only what you can afford to lose.
+3. Switch to real money and press **Start buying**.
+
+**Most ETH the agents may use for real** is 0.05 until you change it. The agents can only sell while the app is running and online. Nobody can sell a token when its pool is empty.
+
+| Setting | Purpose |
+|---|---|
+| `NEPORA_MODEL_KEY` | Key for your AI model |
+| `NEPORA_RPC` | Your own Robinhood Chain node, tried first |
+| `NEPORA_DATA` | Another folder for the app's data |
+| `PORT` | Another port |
+
+## The vault
+
+You deploy your own vault from your own wallet, so nobody else has any power over it. It has no admin, pause, upgrade or fee.
+
+- **Everyday key:** your wallet.
+- **One-time key:** a Winternitz signature (w = 16) over keccak256. No known quantum attack can forge it. The vault moves to a new key with every use, even when a transfer fails.
+- **Paper key:** starts a recovery to new keys after 30 days. The owner can stop it with both keys.
+
+**What it does not protect:** someone with both keys can take everything, including through malware on your device. Signing two different messages with the same one-time key weakens that key, so the page saves each signature before it is sent. The agents' trading wallet is an ordinary wallet.
+
+The app also serves the vault page at http://localhost:4680/vault.html, so you do not depend on the website.
+
+## Work on it
+
+```
+npm install
+npm run build
+npm test
+```
+
+`npm test` reads the live network. The swap test buys and sells on a private copy of it and sends nothing.
+
+MIT license.

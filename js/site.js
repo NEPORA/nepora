@@ -163,20 +163,20 @@ function showShare() {
 
 /* The room */
 const CHECKS = [
-  { key: 'sell', name: 'Can be sold back', ok: (v) => v, show: (v) => (v ? 'Yes' : 'No'), why: 'nobody can sell it back' },
-  { key: 'fee', name: 'Creator fee, 5% at most', ok: (v) => v <= 5, show: (v) => v + '%', why: 'the creator fee is too high' },
+  { key: 'sell', name: 'Can be sold right back', ok: (v) => v, show: (v) => (v ? 'Yes' : 'No'), why: 'nobody can sell it back' },
+  { key: 'fee', name: 'Fee on each trade, 5% at most', ok: (v) => v <= 5, show: (v) => v + '%', why: 'the fee is too high' },
   { key: 'creator', name: 'Creator holds, 5% at most', ok: (v) => v <= 5, show: (v) => v + '%', why: 'the creator holds too much' },
   { key: 'largest', name: 'Largest holder, 10% at most', ok: (v) => v <= 10, show: (v) => v + '%', why: 'one holder owns too much' },
   { key: 'ten', name: 'Top ten hold, 35% at most', ok: (v) => v <= 35, show: (v) => v + '%', why: 'ten wallets own too much' },
-  { key: 'pool', name: 'Pool, 5 ETH at least', ok: (v) => v >= 5, show: (v) => v + ' ETH', why: 'the pool is too shallow' },
-  { key: 'dead', name: 'Dead launches before, 2 at most', ok: (v) => v <= 2, show: String, why: 'the creator has left dead launches behind' },
+  { key: 'pool', name: 'ETH in the pool, 1 at least', ok: (v) => v >= 1, show: (v) => v + ' ETH', why: 'the pool is too shallow' },
+  { key: 'dead', name: 'Creator’s launches in 2 hours, 2 at most', ok: (v) => v <= 2, show: String, why: 'the creator keeps launching tokens' },
 ];
 const LAUNCHES = [
-  { name: 'PELICAN', sell: true, fee: 2, creator: 3, largest: 6, ten: 24, pool: 14, dead: 0, s: 78, w: 70,
+  { name: 'PELICAN', sell: true, fee: 2, creator: 3, largest: 6, ten: 24, pool: 14, dead: 1, s: 78, w: 70,
     find: 'PELICAN has 112 holders after 9 minutes.', sound: 'Buyers and sellers are both active, and the pool is deep enough to leave.', ward: 'I looked for a reason to refuse and did not find one.' },
   { name: 'FOGHORN', sell: false, fee: 4, creator: 2, largest: 5, ten: 21, pool: 9, dead: 1,
     find: 'FOGHORN doubled in 4 minutes. All buys so far.' },
-  { name: 'BARNACLE', sell: true, fee: 3, creator: 4, largest: 9, ten: 33, pool: 6, dead: 2, s: 72, w: 48,
+  { name: 'BARNACLE', sell: true, fee: 3, creator: 4, largest: 9, ten: 33, pool: 1.2, dead: 2, s: 72, w: 48,
     find: 'BARNACLE has 41 holders and is climbing slowly.', sound: 'It is thin, but the holders are spread out. I lean towards buying.', ward: 'Every number is close to its limit. I do not like that.' },
   { name: 'KEELHAUL', sell: true, fee: 5, creator: 18, largest: 18, ten: 57, pool: 11, dead: 6,
     find: 'KEELHAUL is trending, with 300 buys in 6 minutes.' },

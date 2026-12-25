@@ -1,0 +1,9 @@
+# Secrets never go to GitHub, not even to the private repo
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+
+# Local Netlify state
+.netlify/
