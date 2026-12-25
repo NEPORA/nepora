@@ -82,10 +82,10 @@ nav a:hover { color: var(--text); text-decoration: underline; text-decoration-co
 .chapter .more { margin-top: 14px; }
 .hero > .wrap, .hero-copy { grid-template-columns: minmax(0, 1fr); }
 .hero > .wrap { display: grid; gap: clamp(20px, 3.4vh, 34px); }
-.hero > .wrap > div { width: min(520px, 100%); }
+.hero > .wrap > .control { width: min(520px, 100%); }
 .hero-copy { display: grid; gap: clamp(14px, 2.3vh, 24px); }
 .hero-copy > p { max-width: 500px; }
-.hero h1 { font-size: clamp(2.25rem, min(4.4vw, 6.9vh), 4rem); width: max-content; max-width: min(620px, 100%); }
+.hero h1 { font-size: clamp(2.25rem, min(4.4vw, 6.9vh), 4rem); width: max-content; max-width: min(680px, 100%); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .control { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: rgb(13 13 13 / .9); }
 .control label, .sure label { display: block; font-weight: 500; margin-bottom: 4px; }
@@ -236,6 +236,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   nav a { padding-block: 13px; font-size: 1rem; }
   nav a + a { border-top: 1px solid var(--line); }
 }
+@media (min-width: 760px) and (max-width: 1080px) { .hero-copy > p, .hero > .wrap > .control { width: 45vw; } .hero h1 { max-width: 48vw; } }
 @media (max-width: 900px) {
   .head, .room-body, .risk, .keycheck-row, .facts { grid-template-columns: 1fr; }
   .crew, .steps { grid-template-columns: 1fr 1fr; }
