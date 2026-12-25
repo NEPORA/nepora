@@ -213,6 +213,10 @@ footer { background: var(--ink); color: #cfe3ea; }
   nav a { padding-block: 13px; font-size: 1.125rem; }
 }
 @media (max-width: 560px) {
+  .top .connect { padding: 0 12px; font-size: .9375rem; }
+  .top .menu-btn { padding: 0 12px; font-size: .9375rem; }
+  .top .brand { gap: 7px; font-size: 1rem; }
+  .top .brand svg { width: 24px; height: 24px; }
   .crew { grid-template-columns: 1fr; gap: 20px; }
   .crew li { grid-template-columns: 60px 1fr; }
   .steps { grid-template-columns: 1fr; }

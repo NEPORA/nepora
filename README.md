@@ -53,7 +53,7 @@ Under **Rules**, enter the address of any OpenAI-style endpoint and a model name
 
 You deploy your own vault from your own wallet, so nobody else has any power over it. It has no admin, pause, upgrade or fee.
 
-- **Everyday key:** your wallet.
+- **Everyday key:** your wallet. The page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby or any other Ethereum wallet in your browser. The wallet must be able to use Robinhood Chain; not all of them offer the testnet.
 - **One-time key:** a Winternitz signature (w = 16) over keccak256. No known quantum attack can forge it. The vault moves to a new key with every use, even when a transfer fails.
 - **Paper key:** starts a recovery to new keys after 30 days. The owner can stop it with both keys.
 
