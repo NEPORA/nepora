@@ -6,7 +6,7 @@ Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 - **The vault** (`contracts/NeporaVault.sol`, `vault.html`) holds the money the agents must not reach. Every move out needs your wallet and a one-time hash key made in your browser.
 
 > [!WARNING]
-> This is new code that nobody outside NEPORA has reviewed. A bug could lose your funds. New tokens usually lose most of their value. Start with pretend money and the testnet. Nothing here is financial advice, and NEPORA is not affiliated with Robinhood or Pons.
+> This is new code that nobody outside NEPORA has reviewed. A bug could lose your funds. New tokens usually lose most of their value. Start the agents with pretend money and the vault with a very small amount. Nothing here is financial advice, and NEPORA is not affiliated with Robinhood or Pons.
 
 ## Run the agents
 
@@ -57,7 +57,7 @@ You make your own vault from your own wallet, so nobody else has any power over 
 
 Where an official factory (`contracts/NeporaFactory.sol`) is listed in `src/vault/factories.js`, the page makes vaults through it. The factory has no owner and no power over the vaults, and `isVault(address)` tells whether it made one. On a network without a listed factory, your wallet deploys the vault directly.
 
-- **Everyday key:** your wallet. The page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby or any other Ethereum wallet in your browser. The wallet must be able to use Robinhood Chain; not all of them offer the testnet.
+- **Everyday key:** your wallet. The page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby or any other Ethereum wallet in your browser. The wallet must be able to use Robinhood Chain.
 - **One-time key:** a Winternitz signature (w = 16) over keccak256. No known quantum attack can forge it. The vault moves to a new key with every use, even when a transfer fails.
 - **Paper key:** starts a recovery to new keys after 30 days. The owner can stop it with both keys.
 

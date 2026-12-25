@@ -6,15 +6,15 @@ import { deployFactory } from '../contracts/deploy.mjs';
 import { localChain } from './chain.mjs';
 
 const root = path.join(import.meta.dirname, '..');
-// Add --testnet to start from the real testnet's current state
+// Add --fork to start from Robinhood Chain's current state. Nothing is sent to the real network.
 let fork;
-if (process.argv.includes('--testnet')) {
-  const url = 'https://robinhood-testnet.drpc.org';
+if (process.argv.includes('--fork')) {
+  const url = 'https://robinhood-chain.gateway.tenderly.co';
   const { result: b } = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBlockByNumber', params: ['latest', false] }) })).json();
   fork = { url, block: BigInt(b.number), time: BigInt(b.timestamp) };
-  console.log('Copy of the testnet at block', fork.block);
+  console.log('Copy of Robinhood Chain at block', fork.block);
 }
-const c = await localChain({ chainId: 46630, fork });
+const c = await localChain({ chainId: 4663, fork });
 // Add --factory to make vaults through a factory on the local chain
 const factory = process.argv.includes('--factory') && await deployFactory({ pub: c.pub, wallet: c.wallet(c.accounts[0]) });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
@@ -56,6 +56,6 @@ http.createServer(async (req, res) => {
   if (!file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) return res.writeHead(404).end();
   let data = fs.readFileSync(file);
   if (file.endsWith('vault.html')) data = data.toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, inject).replace(/ integrity="[^"]*"/, '');
-  if (factory && file.endsWith('vault.js')) data = data.toString().replace(/46630: "[^"]*"/, `46630: "${factory}"`);
+  if (factory && file.endsWith('vault.js')) data = data.toString().replace(/4663: "[^"]*"/, `4663: "${factory}"`);
   res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(data);
 }).listen(process.env.PORT ?? 4811, '127.0.0.1', () => console.log('http://localhost:' + (process.env.PORT ?? 4811)));

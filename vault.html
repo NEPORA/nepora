@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4luXpqGi5ImS9gvN78LRAh1qjC5XoFt9ab7GRUU+1OQ='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://robinhood-sepolia-rpc.publicnode.com https://robinhood-testnet.drpc.org https://robinhood-rpc.publicnode.com https://robinhood.drpc.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tNjGt9jKTGuf5AHBjHn4H1EkaoWwCWFhS9TRV6EtBFo='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://robinhood-rpc.publicnode.com https://robinhood.drpc.org; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Your vault | NEPORA</title>
@@ -23,8 +23,6 @@
       <span>NEPORA</span>
     </a>
     <div class="top-tools">
-      <label class="sr" for="net">Network</label>
-      <select id="net"><option value="46630">Testnet</option><option value="4663">Robinhood Chain</option></select>
       <button class="btn" type="button" id="connect">Connect wallet</button>
     </div>
   </div>
@@ -38,12 +36,11 @@
     <h1>Your vault</h1>
     <p class="lead">A contract of your own on Robinhood Chain. Every move out needs your wallet and a one-time key that is made on this device.</p>
     <div id="mine" hidden><h2>On this device</h2><div id="mineList" class="rows"></div></div>
-    <div id="realNote" class="notice" hidden>
-      <h2>This network uses real money</h2>
-      <p>The vault’s code has automated tests, but nobody outside NEPORA has reviewed it. A bug could lose everything inside, and the contract cannot be changed or paused. Try it on the testnet first, then start with an amount you can afford to lose.</p>
+    <div class="notice">
+      <h2>This vault uses real money</h2>
+      <p>The vault’s code has automated tests, but nobody outside NEPORA has reviewed it. A bug could lose everything inside, and the contract cannot be changed or paused. Start with a very small amount that you can afford to lose.</p>
       <label class="tick"><input type="checkbox" id="accept"> I understand that I could lose what I put in.</label>
     </div>
-    <p id="faucet">The testnet uses free test ETH with no value. Get some from the <a href="https://faucet.testnet.chain.robinhood.com" target="_blank" rel="noopener noreferrer">Robinhood Chain faucet</a>.</p>
     <p id="official" hidden>Vaults on this network are made by NEPORA’s official contract, <a id="officialLink" class="addr" target="_blank" rel="noopener noreferrer"></a>. It is not a token, so do not send money to it.</p>
     <div class="choices">
       <button class="btn" type="button" id="toMake">Make a vault</button>
@@ -137,6 +134,6 @@
     <p>NEPORA never sees your keys and cannot open, freeze or refund a vault. The contract charges nothing. You pay the network’s gas. Not affiliated with Robinhood.</p>
   </div>
 </footer>
-<script src="js/vault.js" integrity="sha256-4luXpqGi5ImS9gvN78LRAh1qjC5XoFt9ab7GRUU+1OQ="></script>
+<script src="js/vault.js" integrity="sha256-tNjGt9jKTGuf5AHBjHn4H1EkaoWwCWFhS9TRV6EtBFo="></script>
 </body>
 </html>

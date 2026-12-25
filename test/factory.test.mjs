@@ -49,6 +49,6 @@ test('the factory has no power and takes no money', async () => {
   assert.equal(r.status, 'reverted');
 });
 
-test('the trial after a testnet deployment passes', async () => {
+test('the trial before a deployment passes', async () => {
   await trial({ pub: c.pub, wallet: c.wallet(owner), factory });
 });

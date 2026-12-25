@@ -5,19 +5,15 @@ import { backupOf, forget, load, lock, readBackup, save, unlock } from './keyrin
 import { onPhone, wallets } from './wallets.js';
 import { findIndex, messages, newSecret, paperToText, publicKey, sign, textToPaper } from './ots.js';
 
-const net = (id, name, rpcs, explorer, testnet) => defineChain({ id, name, testnet, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: rpcs } }, blockExplorers: { default: { name: 'Blockscout', url: explorer } } });
-const CHAINS = {
-  46630: net(46630, 'Robinhood Chain Testnet', ['https://robinhood-sepolia-rpc.publicnode.com', 'https://robinhood-testnet.drpc.org'], 'https://explorer.testnet.chain.robinhood.com', true),
-  4663: net(4663, 'Robinhood Chain', ['https://robinhood-rpc.publicnode.com', 'https://robinhood.drpc.org'], 'https://robinhoodchain.blockscout.com', false),
-};
+const CHAIN = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: ['https://robinhood-rpc.publicnode.com', 'https://robinhood.drpc.org'] } }, blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } } });
+const chainId = CHAIN.id;
 const erc20 = parseAbi(['function balanceOf(address) view returns (uint256)', 'function decimals() view returns (uint8)', 'function symbol() view returns (string)']);
 const $ = (id) => document.getElementById(id);
 const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
 const amount = (wei) => { const s = formatEther(wei); return (s.includes('.') ? s.replace(/(\.\d{6})\d+$/, '$1').replace(/\.?0+$/, '') : s) + ' ETH'; };
 
-let chainId = 46630;
 let provider, account, ring, vault, timer, stale = false, reads = 0;
-const chain = () => CHAINS[chainId];
+const chain = () => CHAIN;
 const node = () => createPublicClient({ chain: chain(), transport: fallback(chain().rpcUrls.default.http.map((u) => http(u, { timeout: 12_000 }))) });
 const wallet = () => createWalletClient({ account, chain: chain(), transport: custom(provider) });
 
@@ -213,7 +209,7 @@ function showPaper(then) {
 }
 on('toMake', 'click', () => { if (!accepted()) return; view('make'); });
 function accepted() {
-  if (chainId === 4663 && !$('accept').checked) { tell('Read the note about real money and tick the box first.', true); return false; }
+  if (!$('accept').checked) { tell('Read the note about real money and tick the box first.', true); return false; }
   return true;
 }
 on('makeForm', 'submit', async () => {
@@ -253,7 +249,6 @@ async function deploy() {
 /* Vault home */
 function open(r) {
   ring = r; vault = undefined; stale = false;
-  if (chainId !== r.chainId) { chainId = r.chainId; $('net').value = String(chainId); showNet(); }
   view('home'); show(); refresh();
 }
 on('backup', 'click', () => {
@@ -333,7 +328,7 @@ on('openFile', 'change', async (e) => {
   if (!file) return;
   if (file.size > 20_000) throw new Error('This is not a NEPORA backup file.');
   const r = readBackup(await file.text());
-  if (!CHAINS[r.chainId]) throw new Error('This backup is for another network.');
+  if (r.chainId !== chainId) throw new Error('This backup is for another network.');
   const known = load().find((x) => x.id === r.id);
   if (!known) save(r);
   open(known ?? r);
@@ -370,8 +365,6 @@ on('recoverForm', 'submit', async () => {
 
 /* Start */
 function showNet() {
-  $('realNote').hidden = chainId !== 4663;
-  $('faucet').hidden = chainId === 4663;
   const factory = factories[chainId];
   $('official').hidden = !factory;
   if (factory) { $('officialLink').textContent = factory; $('officialLink').href = `${chain().blockExplorers.default.url}/address/${factory}`; }
@@ -380,11 +373,9 @@ function showNet() {
   $('mineList').replaceChildren(...list.map((r) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.textContent = r.address; b.onclick = () => open(r); return b; }));
 }
 function start() { clearTimeout(timer); ring = vault = draft = undefined; view('start'); showNet(); }
-$('net').addEventListener('change', (e) => { chainId = Number(e.target.value); start(); if (account) useChain().catch((x) => tell(plain(x), true)); });
 on('connect', 'click', openMenu);
 on('walletClose', 'click', () => $('wallets').close());
 on('disconnect', 'click', () => { leave(); $('wallets').close(); });
-$('net').value = String(chainId);
 start();
 if (location.hash === '#connect') { history.replaceState(null, '', location.pathname); openMenu(); }
 // Come back connected, without asking again

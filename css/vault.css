@@ -44,7 +44,6 @@ select { min-height: 44px; padding: 0 12px; border: 1px solid var(--edge); borde
 .pair p { max-width: 52ch; }
 @media (max-width: 760px) {
   .pair { grid-template-columns: 1fr; }
-  .top-tools select { max-width: 124px; }
   .top-tools .btn { padding: 0 14px; font-size: .9375rem; }
 }
 @media (max-width: 420px) { .tool .brand span { display: none; } }

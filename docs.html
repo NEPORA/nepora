@@ -56,7 +56,7 @@
 <ul><li><b>The agents</b> are a free app on your own computer. Four AI agents find, judge and trade new tokens within limits you set.</li>
 <li><b>The vault</b> is a contract of your own. It holds the money the agents must not reach, and every move out needs two keys.</li></ul>
 <p>You keep most of your money in the vault and let a little through for the agents. If every trade fails, you lose only what you let through.</p>
-<p class="tip"><b>New code, not audited.</b> Nobody outside NEPORA has reviewed it, and a bug could lose your funds. Start with pretend money and the testnet, then use only what you can afford to lose.</p>
+<p class="tip"><b>New code, not audited.</b> Nobody outside NEPORA has reviewed it, and a bug could lose your funds. Start the agents with pretend money and the vault with a very small amount. Use only what you can afford to lose.</p>
     </section>
     <section id="start">
 <h2>Quick start</h2>
@@ -127,7 +127,7 @@ npm start</code></pre>
     </section>
     <section id="vault">
 <h2>Make a vault</h2>
-<ol><li>Open the <a href="vault.html">vault page</a> and stay on <b>Testnet</b> for your first try.</li>
+<ol><li>Open the <a href="vault.html">vault page</a>, read the note about real money and tick the box.</li>
 <li>Press <b>Make a vault</b> and choose a passphrase of at least 12 characters. Nobody can reset it.</li>
 <li>Connect your wallet.</li>
 <li>Write the paper key on paper. It is shown only once.</li>
@@ -156,12 +156,10 @@ npm start</code></pre>
     </section>
     <section id="wallets">
 <h2>Wallets and networks</h2>
-<p>The vault page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby and other Ethereum wallets in your browser. The wallet must be able to use Robinhood Chain, and not all of them offer the testnet. On a phone, open NEPORA in your wallet app’s own browser.</p>
+<p>The vault page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby and other Ethereum wallets in your browser. The wallet must be able to use Robinhood Chain. On a phone, open NEPORA in your wallet app’s own browser.</p>
 <div class="scroll"><table><thead><tr><th>Network</th><th>Chain ID</th><th>ETH there</th></tr></thead><tbody>
 <tr><td>Robinhood Chain</td><td>4663</td><td>Real money</td></tr>
-<tr><td>Robinhood Chain Testnet</td><td>46630</td><td>Free, worth nothing</td></tr>
 </tbody></table></div>
-<p>Free test ETH comes from the <a href="https://faucet.testnet.chain.robinhood.com" target="_blank" rel="noopener">Robinhood Chain faucet</a>.</p>
     </section>
     <section id="contracts">
 <h2>Contracts</h2>
@@ -170,7 +168,6 @@ npm start</code></pre>
 <li><a href="https://github.com/NEPORA/nepora/blob/main/contracts/NeporaFactory.sol" target="_blank" rel="noopener">NeporaFactory</a> makes vaults from one official address. It has no owner and no power over them.</li></ul>
 <div class="scroll"><table><thead><tr><th>NeporaFactory on</th><th>Address</th></tr></thead><tbody>
 <tr><td>Robinhood Chain</td><td>Not deployed yet</td></tr>
-<tr><td>Robinhood Chain Testnet</td><td>Not deployed yet</td></tr>
 </tbody></table></div>
 <p>Until the factory is deployed, your own wallet puts your vault on the network directly.</p>
     </section>
