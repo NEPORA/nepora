@@ -42,15 +42,20 @@
     [2.6, turn(() => tube(.4, -1, .07), a, dx, dz)],
     [1.1, turn(() => (rnd() < .5 ? box(.18, -.88, 0, .26, .13, .1) : box(.15, -.62, 0, .2, .13, .1)), a, dx, dz)],
   ];
-  // Signal flags of the four agents. Dark cloth gets no dots.
-  const CLOTH = [(u, v) => Math.hypot((u - .5) * 1.25, v - .5) > .27, (u) => u < .25 || (u > .5 && u < .75), () => true, (u, v) => v < u];
-  const flag = (n) => {
-    const x = -1.5 + n * .74, y = n % 2 ? -.12 : .14;
-    return [
-      [.5, () => tube(y - .95, y + .72, .018, .018, x), false],
-      [1.7, () => { let u, v; do { u = rnd(); v = rnd(); } while (!CLOTH[n](u, v) || (n === 2 && v > .34 && v < .66)); return [x + u * .6, y + .7 - v * .48, 0]; }, n === 2, 1],
-    ];
-  };
+  // The four agents, two by two: a lighthouse, a sonar, a shield and a ship's wheel
+  const set = (cx, cy, parts) => parts.map(([n, f, red]) => [n, () => { const [x, y, z] = f(); return [x * .47 + cx, y * .47 + cy, z * .47]; }, red]);
+  const beam = () => { const k = rnd(), a = rnd() * TAU, r = .04 + k * .2; return [(rnd() < .5 ? -1 : 1) * (.32 + k * .72), .56 + Math.cos(a) * r, Math.sin(a) * r]; };
+  const edge = (y) => (y > .1 ? .82 : .82 * Math.sqrt(Math.max(0, 1 - ((.1 - y) / 1.1) ** 2)));
+  const plate = (rim) => () => { const y = rim && rnd() < .3 ? .95 : pick(-1, .95), e = edge(y), x = rim && y < .95 ? (rnd() < .5 ? -e : e) : pick(-e, e); return [x, y, .1 * (1 - (x / .82) ** 2) + pick(-.03, .03)]; };
+  const spoke = () => { const a = Math.floor(rnd() * 8) * TAU / 8, r = pick(.2, 1.02); return [Math.cos(a) * r + pick(-.025, .025), Math.sin(a) * r + pick(-.025, .025), pick(-.04, .04)]; };
+  const sweep = () => { const a = .5 + .5 * Math.sqrt(rnd()), r = .95 * Math.sqrt(rnd()); return [Math.cos(a) * r, Math.sin(a) * r, 0]; };
+  const up = (f, y, z = 0) => () => { const q = f(); return [q[0], q[1] + y, q[2] + z]; };
+  const AGENTS = [
+    ...set(-.56, .54, [[5, () => tube(-1, .3, .42, .24)], [1.6, () => disc(.32, .36, .7)], [1.3, () => tube(.8, 1.06, .32, 0)], [1.4, up(() => ball(.17), .56), true], [2.6, beam, true]]),
+    ...set(.56, .54, [[4, () => ring(.95, .03)], [2.8, () => ring(.62, .03)], [1.4, () => ring(.3, .03)], [2.8, sweep, true]]),
+    ...set(-.56, -.56, [[5, plate(true)], [2.6, plate(false)], [1.6, up(() => ball(.2), .22, .08), true], [1.2, () => box(0, -.18, .08, .15, .5, .1), true]]),
+    ...set(.56, -.56, [[5, () => ring(.7, .06)], [4, spoke], [1.8, () => ball(.2), true]]),
+  ];
   const SHAPES = [
     // The vault, the gate and what the agents may use: the volumes follow the slider
     shape([[62, () => ball(), false, 1], [11, () => ball(), false, 2], [17, () => box(0, 0, 0, .07, 2.1, .95), true, 3], [3, () => [rnd(), pick(-.06, .06), pick(-.06, .06)], false, 4]], { hero: true, yaw: .28 }),
@@ -60,7 +65,7 @@
       [17, () => box(0, .42 + Math.floor(pick(-3, 3)) * .19, 0, 1.6, .035, .1), true], [15, () => box(Math.floor(pick(-3, 4)) * .25, .36, 0, .04, 1.16, .1), true],
       [15, () => [pick(-1.35, 1.35), -.62, pick(-.9, .9)], false, 5],
     ], { yaw: .4, size: .8 }),
-    shape([0, 1, 2, 3].flatMap(flag), { wave: true, yaw: .2, size: .74 }),
+    shape(AGENTS, { yaw: .25 }),
     shape([...key(.62, -.05, .12), ...key(-.62, .05, -.12).map(([n, f]) => [n, f, true])], { yaw: .45 }),
     // The hanging tiers of a quantum computer
     shape([
@@ -95,7 +100,6 @@
       else { x = .5 + ((x + t * .16) % 1) * .5; }
     } else {
       if (g === 5) y += Math.sin(x * 5 + t * 1.3) * .035 + Math.sin(z * 7 - t) * .02;
-      if (s.wave && g === 1) z = Math.sin(x * 7 - t * 2.4) * .07;
       if (s.spin) { const a = t * s.spin, c = Math.cos(a), d = Math.sin(a), q = x * c - z * d; z = x * d + z * c; x = q; }
     }
     const a = s.yaw + ex * .25 + (s.spin ? 0 : Math.sin(t * .22) * .1), c = Math.cos(a), d = Math.sin(a);

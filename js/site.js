@@ -101,9 +101,9 @@ function showRoom(animate) {
   }).join('');
 
   const lines = script(launch, decide(launch));
-  const say = ([flag, who, text]) => {
+  const say = ([mark, who, text]) => {
     const li = document.createElement('li');
-    li.innerHTML = `<svg class="flag" aria-hidden="true"><use href="#f-${flag}"/></svg><div><b>${who}</b>${text}</div>`;
+    li.innerHTML = `<svg class="mark" aria-hidden="true"><use href="#m-${mark}"/></svg><div><b>${who}</b>${text}</div>`;
     $('talk').append(li);
   };
   $('talk').textContent = '';

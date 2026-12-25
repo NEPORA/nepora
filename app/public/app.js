@@ -13,7 +13,7 @@ async function send(name, body = {}) {
   if (!r.ok) throw new Error(j.error);
   s = j; show();
 }
-const flag = (who) => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'), u = document.createElementNS(n, 'use'); v.setAttribute('class', 'flag'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#f-' + who); v.append(u); return v; };
+const mark = (who) => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'), u = document.createElementNS(n, 'use'); v.setAttribute('class', 'mark'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#m-' + who); v.append(u); return v; };
 const fill = (id, items, empty) => $(id).replaceChildren(...(items.length ? items : [make('li', { className: 'empty', textContent: empty })]));
 
 function show() {
@@ -25,7 +25,7 @@ function show() {
 
   const news = s.room.filter((m) => m.id > lastLine);
   if (s.room.length && s.room.at(-1).id < lastLine) { $('room').replaceChildren(); lastLine = 0; return show(); } // the app was restarted
-  for (const m of news) $('room').prepend(make('li', {}, flag(m.who), make('p', {}, make('b', { textContent: m.who[0].toUpperCase() + m.who.slice(1) }), make('time', { textContent: clock(m.at) }), make('br'), m.text)));
+  for (const m of news) $('room').prepend(make('li', {}, mark(m.who), make('p', {}, make('b', { textContent: m.who[0].toUpperCase() + m.who.slice(1) }), make('time', { textContent: clock(m.at) }), make('br'), m.text)));
   if (news.length) lastLine = news.at(-1).id;
   while ($('room').children.length > 150) $('room').lastChild.remove();
 
