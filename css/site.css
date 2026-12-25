@@ -297,7 +297,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .brand { gap: 7px; font-size: 1.1875rem; }
   .brand img { height: 25px; }
   .crew, .steps { grid-template-columns: 1fr; gap: 24px; }
-  .crew li { grid-template-columns: 60px 1fr; }
+  .crew li { grid-template-columns: 88px 1fr; }
   .picks { display: grid; grid-template-columns: 1fr 1fr; }
   .picks button:nth-child(2) { border-right: 0; }
   .picks button:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
