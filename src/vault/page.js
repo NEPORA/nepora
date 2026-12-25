@@ -1,5 +1,6 @@
-import { createPublicClient, createWalletClient, custom, defineChain, fallback, formatEther, formatUnits, getAddress, getContractAddress, http, isAddress, parseAbi, parseEther, parseUnits, zeroAddress } from 'viem';
-import { abi, bytecode, runtime } from './artifact.js';
+import { createPublicClient, createWalletClient, custom, defineChain, encodeDeployData, fallback, formatEther, formatUnits, getAddress, getContractAddress, http, isAddress, parseAbi, parseEther, parseUnits, zeroAddress } from 'viem';
+import { abi, bytecode, factoryAbi, runtime } from './artifact.js';
+import { factories } from './factories.js';
 import { backupOf, forget, load, lock, readBackup, save, unlock } from './keyring.js';
 import { onPhone, wallets } from './wallets.js';
 import { findIndex, messages, newSecret, paperToText, publicKey, sign, textToPaper } from './ots.js';
@@ -231,15 +232,18 @@ on('paperForm', 'submit', async () => {
 async function deploy() {
   await ready();
   const from = account;
-  const nonce = await node().getTransactionCount({ address: from, blockTag: 'pending' });
-  const address = getContractAddress({ from, nonce: BigInt(nonce) });
+  const factory = factories[chainId], keys = [publicKey(draft.secret, 0), publicKey(draft.paper, 0)];
+  // The official factory gives an address that depends only on the wallet and the keys
+  const address = factory
+    ? getContractAddress({ opcode: 'CREATE2', from: factory, salt: `0x${'0'.repeat(64)}`, bytecode: encodeDeployData({ abi, bytecode, args: [from, ...keys] }) })
+    : getContractAddress({ from, nonce: BigInt(await node().getTransactionCount({ address: from, blockTag: 'pending' })) });
   const next = { type: 'nepora-vault', id: crypto.randomUUID(), chainId, address, box: draft.box };
   save(next);
   tell('Confirm in your wallet to put the vault on the network…');
   let hash;
-  try { hash = await wallet().deployContract({ abi, bytecode, args: [from, publicKey(draft.secret, 0), publicKey(draft.paper, 0)] }); } catch (e) { if (declined(e)) forget(next.id); throw e; }
+  try { hash = factory ? await wallet().writeContract({ address: factory, abi: factoryAbi, functionName: 'create', args: keys }) : await wallet().deployContract({ abi, bytecode, args: [from, ...keys] }); } catch (e) { if (declined(e)) forget(next.id); throw e; }
   const r = await wait(hash, 'Building your vault…');
-  next.address = getAddress(r.contractAddress);
+  if (!factory) next.address = getAddress(r.contractAddress);
   save(next);
   draft = undefined;
   open(next);
@@ -368,6 +372,9 @@ on('recoverForm', 'submit', async () => {
 function showNet() {
   $('realNote').hidden = chainId !== 4663;
   $('faucet').hidden = chainId === 4663;
+  const factory = factories[chainId];
+  $('official').hidden = !factory;
+  if (factory) { $('officialLink').textContent = factory; $('officialLink').href = `${chain().blockExplorers.default.url}/address/${factory}`; }
   const list = load().filter((r) => r.chainId === chainId);
   $('mine').hidden = !list.length;
   $('mineList').replaceChildren(...list.map((r) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.textContent = r.address; b.onclick = () => open(r); return b; }));

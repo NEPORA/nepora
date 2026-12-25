@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { deployFactory } from '../contracts/deploy.mjs';
 import { localChain } from './chain.mjs';
 
 const root = path.join(import.meta.dirname, '..');
@@ -14,6 +15,8 @@ if (process.argv.includes('--testnet')) {
   console.log('Copy of the testnet at block', fork.block);
 }
 const c = await localChain({ chainId: 46630, fork });
+// Add --factory to make vaults through a factory on the local chain
+const factory = process.argv.includes('--factory') && await deployFactory({ pub: c.pub, wallet: c.wallet(c.accounts[0]) });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const inject = `<script>
 const real = window.fetch; window.fetch = (u, o) => real(String(u.url ?? u).includes('rpc') || String(u.url ?? u).includes('drpc') ? '/rpc' : u, o);
@@ -52,6 +55,7 @@ http.createServer(async (req, res) => {
   const type = types[path.extname(file)];
   if (!file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) return res.writeHead(404).end();
   let data = fs.readFileSync(file);
-  if (file.endsWith('vault.html')) data = data.toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, inject);
+  if (file.endsWith('vault.html')) data = data.toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, inject).replace(/ integrity="[^"]*"/, '');
+  if (factory && file.endsWith('vault.js')) data = data.toString().replace(/46630: "[^"]*"/, `46630: "${factory}"`);
   res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(data);
-}).listen(4811, '127.0.0.1', () => console.log('http://localhost:4811'));
+}).listen(process.env.PORT ?? 4811, '127.0.0.1', () => console.log('http://localhost:' + (process.env.PORT ?? 4811)));

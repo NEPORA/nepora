@@ -53,7 +53,9 @@ Pick a capable model. In our test, a very small one (Qwen2.5 1.5B) answered in t
 
 ## The vault
 
-You deploy your own vault from your own wallet, so nobody else has any power over it. It has no admin, pause, upgrade or fee.
+You make your own vault from your own wallet, so nobody else has any power over it. It has no admin, pause, upgrade or fee.
+
+Where an official factory (`contracts/NeporaFactory.sol`) is listed in `src/vault/factories.js`, the page makes vaults through it. The factory has no owner and no power over the vaults, and `isVault(address)` tells whether it made one. On a network without a listed factory, your wallet deploys the vault directly.
 
 - **Everyday key:** your wallet. The page connects to OKX, Binance, Bitget, Phantom, MetaMask, Trust, Coinbase, Rabby or any other Ethereum wallet in your browser. The wallet must be able to use Robinhood Chain; not all of them offer the testnet.
 - **One-time key:** a Winternitz signature (w = 16) over keccak256. No known quantum attack can forge it. The vault moves to a new key with every use, even when a transfer fails.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-40io9W/duFwzTzslNTCYYUrVHnDPZX5yyFRp19VLoP8='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://robinhood-sepolia-rpc.publicnode.com https://robinhood-testnet.drpc.org https://robinhood-rpc.publicnode.com https://robinhood.drpc.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4luXpqGi5ImS9gvN78LRAh1qjC5XoFt9ab7GRUU+1OQ='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://robinhood-sepolia-rpc.publicnode.com https://robinhood-testnet.drpc.org https://robinhood-rpc.publicnode.com https://robinhood.drpc.org; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Your vault | NEPORA</title>
@@ -44,6 +44,7 @@
       <label class="tick"><input type="checkbox" id="accept"> I understand that I could lose what I put in.</label>
     </div>
     <p id="faucet">The testnet uses free test ETH with no value. Get some from the <a href="https://faucet.testnet.chain.robinhood.com" target="_blank" rel="noopener noreferrer">Robinhood Chain faucet</a>.</p>
+    <p id="official" hidden>Vaults on this network are made by NEPORA’s official contract, <a id="officialLink" class="addr" target="_blank" rel="noopener noreferrer"></a>. It is not a token, so do not send money to it.</p>
     <div class="choices">
       <button class="btn" type="button" id="toMake">Make a vault</button>
       <label class="btn quiet" for="openFile">Open a backup file</label><input class="sr" type="file" id="openFile" accept="application/json,.json">
@@ -124,6 +125,6 @@
   <button class="link" type="button" id="disconnect">Disconnect</button>
 </dialog>
 <footer><div class="wrap foot"><p>NEPORA never sees your keys and cannot open, freeze or refund a vault. The contract charges nothing. You pay the network’s gas. Not affiliated with Robinhood.</p></div></footer>
-<script src="js/vault.js" integrity="sha256-40io9W/duFwzTzslNTCYYUrVHnDPZX5yyFRp19VLoP8="></script>
+<script src="js/vault.js" integrity="sha256-4luXpqGi5ImS9gvN78LRAh1qjC5XoFt9ab7GRUU+1OQ="></script>
 </body>
 </html>
