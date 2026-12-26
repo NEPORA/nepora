@@ -15,8 +15,8 @@ if (process.argv.includes('--fork')) {
   console.log('Copy of Robinhood Chain at block', fork.block);
 }
 const c = await localChain({ chainId: 4663, fork });
-// Add --factory to make vaults through a factory on the local chain
-const factory = process.argv.includes('--factory') && await deployFactory({ pub: c.pub, wallet: c.wallet(c.accounts[0]) });
+// A copy of the real network already has the official factory. An empty local chain needs its own.
+const factory = !fork && await deployFactory({ pub: c.pub, wallet: c.wallet(c.accounts[0]) });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const inject = `<script>
 const real = window.fetch; window.fetch = (u, o) => real(String(u.url ?? u).includes('rpc') || String(u.url ?? u).includes('drpc') ? '/rpc' : u, o);

@@ -22653,7 +22653,7 @@ ${prettyStateOverride(stateOverride)}`;
 
   // src/vault/factories.js
   var factories = {
-    4663: ""
+    4663: "0xd16e34d515Dd57fBd83284d29bF42C745d0899C5"
   };
 
   // src/vault/keyring.js
