@@ -13,7 +13,11 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
 
   async function add(l) {
     if (room.tokens.some((t) => t.token === l.token)) return;
-    const t = { ...await chain.describe(l), lines: [], checks: null, state: 'Looking' };
+    await show(await chain.describe(l));
+  }
+
+  async function show(described) {
+    const t = Object.assign(described, { lines: [], checks: null, state: 'Looking' });
     room.tokens.unshift(t);
     // Drop the oldest ones, but never a token that the agents hold
     for (let i = room.tokens.length - 1; room.tokens.length > KEEP && i > 0; i--) if (!room.trades.some((x) => x.t === room.tokens[i] && !x.why)) room.tokens.splice(i, 1);
@@ -23,7 +27,7 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
 
   async function look(t) {
     const first = !t.checks;
-    t.m = await chain.measure(t, size(), launches.filter((l) => l.deployer === t.deployer).length);
+    t.m = await chain.measure(t, size(), launches.filter((l) => l.deployer === t.deployer).length, head);
     t.checks = agents.runChecks(t.m);
     if (first) { room.looked++; if (t.checks.some((c) => !c.ok)) room.refused++; }
     await decide(t);
@@ -97,9 +101,13 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
         const busiest = launches.filter((l) => old(l) && buys.has(l.token)).sort((a, b) => buys.get(b.token) - buys.get(a.token)).slice(0, 3);
         const newest = launches.filter((l) => old(l) && !busiest.includes(l)).slice(-3);
         waiting = launches.filter((l) => !old(l)).map((l) => ({ l, from: now() }));
-        const list = [...newest, ...busiest.reverse()];
+        const list = [];
         let failed;
-        for (let i = 0; i < list.length; i += 2) for (const r of await Promise.allSettled(list.slice(i, i + 2).map(add))) if (r.status === 'rejected') failed = r.reason;
+        const keep = (results, use = () => {}) => { for (const r of results) if (r.status === 'rejected') failed = r.reason; else use(r.value); };
+        keep(await Promise.allSettled([...newest, ...busiest.reverse()].map((l) => chain.describe(l))), (t) => list.push(t));
+        // One question about all of them. If it fails, each token is still counted by itself.
+        await chain.catchUp(list, top).catch(() => {});
+        for (let i = 0; i < list.length; i += 3) keep(await Promise.allSettled(list.slice(i, i + 3).map(show)));
         if (failed && !room.looked) { room.ready = false; throw failed; }
       } else {
         const found = top > head ? await chain.newLaunches(head + 1n, top) : [];

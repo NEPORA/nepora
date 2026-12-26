@@ -13,9 +13,10 @@ const READ = ['https://robinhood-rpc.publicnode.com', 'https://robinhood.drpc.or
 const LOGS = [['https://robinhood-chain.gateway.tenderly.co', 9000n], ['https://4663.rpc.thirdweb.com', 990n], ['https://robinhood.daybreak-rpc.network', 1900n]];
 const extra = process.env.NEPORA_RPC;
 
-export const chain = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: READ } }, blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } } });
+export const chain = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: READ } }, blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } });
 export const transport = fallback((extra ? [extra, ...READ] : READ).map((u) => http(u, { timeout: 10_000, retryCount: 1 })));
-export const node = createPublicClient({ chain, transport, batch: { multicall: false } });
+// The website joins its reads into one request, because every visitor uses the free servers. The app asks one by one.
+export const node = createPublicClient({ chain, transport, batch: { multicall: process.env.NEPORA_WEBSITE ? { wait: 20 } : false } });
 /** Each server by itself, for real trades: one server alone must not decide the price. */
 export const voices = (extra ? [extra, ...READ] : READ).slice(0, 4).map((u) => createPublicClient({ chain, transport: http(u, { timeout: 6_000, retryCount: 0 }) }));
 /** A block that every server should know by now. */
@@ -88,19 +89,32 @@ export const isRefusal = (e) => { for (let x = e; x; x = x.cause) if (x.name ===
 
 const NOT_HOLDERS = new Set([A.poolManager, zeroAddress, '0x000000000000000000000000000000000000dead', '0xa147624fd91da5586ed01506ddf598888e7a4631', '0x18cdff81e5ae2a3ea6833f4b67450c6fdce6e980', A.factory].map((a) => a.toLowerCase()));
 
-/** Fresh numbers for one token. `t` keeps what was already counted. */
-export async function measure(t, size, launches) {
-  const head = await safeHead();
+function tally(t, moves, swaps, head) {
+  for (const { args: { from, to, value } } of moves) {
+    t.balances.set(from, (t.balances.get(from) ?? 0n) - value);
+    t.balances.set(to, (t.balances.get(to) ?? 0n) + value);
+    if (from.toLowerCase() === A.poolManager) t.buyers.add(to);
+    if (to.toLowerCase() === A.poolManager) t.sellers.add(from);
+  }
+  for (const { args } of swaps) args.amount0 < 0n ? t.buys++ : t.sells++;
+  t.seen = head;
+}
+
+/** Count the past of several tokens that were not counted yet, with the requests of one. */
+export async function catchUp(tokens, head) {
+  if (!tokens.length) return;
+  const from = tokens.reduce((a, t) => (t.seen < a ? t.seen : a), tokens[0].seen) + 1n;
+  if (from > head) return;
+  const [moves, swaps] = await Promise.all([logs({ address: tokens.map((t) => t.token), event: TRANSFER }, from, head), logs({ address: A.poolManager, event: SWAP, args: { id: tokens.map((t) => t.id) } }, from, head)]);
+  for (const t of tokens) tally(t, moves.filter((l) => l.blockNumber > t.seen && getAddress(l.address) === getAddress(t.token)), swaps.filter((l) => l.blockNumber > t.seen && l.args.id === t.id), head);
+}
+
+/** Fresh numbers for one token. `t` keeps what was already counted. `head` saves asking for the newest block again. */
+export async function measure(t, size, launches, head) {
+  head ??= await safeHead();
   if (head > t.seen) {
     const [moves, swaps] = await Promise.all([logs({ address: t.token, event: TRANSFER }, t.seen + 1n, head), logs({ address: A.poolManager, event: SWAP, args: { id: t.id } }, t.seen + 1n, head)]);
-    for (const { args: { from, to, value } } of moves) {
-      t.balances.set(from, (t.balances.get(from) ?? 0n) - value);
-      t.balances.set(to, (t.balances.get(to) ?? 0n) + value);
-      if (from.toLowerCase() === A.poolManager) t.buyers.add(to);
-      if (to.toLowerCase() === A.poolManager) t.sellers.add(from);
-    }
-    for (const { args } of swaps) args.amount0 < 0n ? t.buys++ : t.sells++;
-    t.seen = head;
+    tally(t, moves, swaps, head);
   }
   const [hook, slot, liquidity, tokens] = await Promise.all([
     node.readContract({ address: t.key.hooks, abi: hookAbi, functionName: 'launches', args: [t.id] }),

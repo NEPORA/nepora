@@ -14,6 +14,7 @@ function setup({ numbers = good, sure = 80, checks } = {}) {
     newLaunches: async (from) => (from < 60_000n ? [{ token: '0xA', deployer: '0xD', block: 50_000n }] : []),
     countBuys: async () => new Map([['0xA', 9]]),
     describe: async (l) => ({ ...l, symbol: 'TEST', key: {} }),
+    catchUp: async () => {},
     measure: async () => numbers,
     quoteBuy: async () => 1000n,
     quoteSell: async () => BigInt(Math.round(Number(parseEther('0.05')) * sale)),
@@ -62,6 +63,13 @@ test('sells when the time is up, and an unsellable token is kept', async () => {
   x.price(1.1);
   await x.round();
   assert.match(x.room.trades[0].why, /time/);
+});
+test('a failed shared count does not stop the tokens from being checked', async () => {
+  const x = setup({ sure: 59 });
+  x.chain.catchUp = async () => { throw new Error('busy'); };
+  await x.round();
+  assert.equal(x.room.tokens[0].state, 'No deal');
+  assert.equal(x.room.problem, '');
 });
 test('a server that is down is reported and tried again', async () => {
   const x = setup(), real = x.chain.newLaunches;
