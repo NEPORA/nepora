@@ -32,7 +32,7 @@ Open http://localhost:4680. The agents stop when you close the terminal.
 
 All limits are under **Rules** in the app.
 
-Almost every new token is refused, and hours can pass without a trade. That is normal: most launches never get a single buyer.
+Almost every new token is refused, and hours can pass without a trade. That is normal: most pools hold too little ETH to sell back into.
 
 ### Use an AI model
 

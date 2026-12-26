@@ -161,7 +161,7 @@ npm start</code></pre>
     <div class="refusals">
       <div>
         <h3>Refusing is most of the job</h3>
-        <p>Most new tokens never get a single buyer, or their pool holds too little ETH to sell back into. The agents can go hours without a trade. That means the checks are working, not that the agents are broken.</p>
+        <p>Most new tokens find a few buyers, but their pool holds too little ETH to sell back into. The agents can go hours without a trade. That means the checks are working, not that the agents are broken.</p>
       </div>
       <dl>
         <div><dt>Launched in two hours</dt><dd id="nLaunched">…</dd></div>
@@ -313,7 +313,7 @@ npm start</code></pre>
     <div class="faq">
       <details open><summary>Can I use NEPORA with real money today?</summary><p>Yes, at your own risk. The app starts with pretend money, and real trading stays off until you switch it on. The vault works on Robinhood Chain and always holds real money. The code is new, and nobody outside NEPORA has reviewed it. A bug could lose your funds, so start with very little.</p></details>
       <details><summary>What does it cost?</summary><p>NEPORA charges nothing. With real money, you pay the network’s gas and the fees that each token’s own pool takes, often 1% to 5% per trade. An AI model may cost money if you choose a paid one.</p></details>
-      <details><summary>Why do the agents refuse almost everything?</summary><p>Most new tokens have no buyers, an empty pool or a creator who launches dozens at a time. Buying those is how money disappears. You can loosen the checks under Rules in the app, but each one you loosen lets more bad tokens in.</p></details>
+      <details><summary>Why do the agents refuse almost everything?</summary><p>Most new tokens have a nearly empty pool, so you could not sell at a fair price. Some come from a creator who launches many at a time. Buying those is how money disappears. You can loosen the checks under Rules in the app, but each one you loosen lets more bad tokens in.</p></details>
       <details><summary>Has the code been checked?</summary><p>Automatic tests cover the vault, the factory and the agents, and all of the code is public. Nobody outside NEPORA has reviewed it. <a href="docs.html#tested">See what was tested and what was not</a>.</p></details>
       <details><summary>Do the agents work while my computer is off?</summary><p>No. They run on your computer, so they only buy and sell while the app is open and online. A stop cannot sell for you when it is closed.</p></details>
       <details><summary>Which network is it for?</summary><p>Robinhood Chain, an Ethereum layer 2 built on Arbitrum technology. The agents trade new tokens from the Pons launchpad there, and your vault sits on the same network. NEPORA is not affiliated with Robinhood or Pons.</p></details>
