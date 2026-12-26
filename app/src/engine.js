@@ -232,6 +232,6 @@ export function state() {
     wallet: { address: wallet.address(), unlocked: wallet.unlocked(), balance: eth(realBalance) },
     positions: b.positions.map((p) => ({ symbol: p.symbol, token: p.token, cost: eth(p.cost), value: eth(p.value), change: Math.round((Number(p.value) / Number(p.cost) - 1) * 100), at: p.at })),
     history: b.history.slice(0, 30).map((h) => ({ symbol: h.symbol, token: h.token, result: eth(BigInt(h.got) - BigInt(h.cost)), good: BigInt(h.got) >= BigInt(h.cost), why: h.why, at: h.at, hash: h.hash })),
-    tokens: [...tokens.values()].reverse().map((t) => ({ token: t.token, symbol: t.symbol, at: t.at, verdict: t.verdict ?? (t.next > Date.now() ? 'Too new. First look after 3 minutes.' : 'In line for its first look.'), checks: t.checks?.map(({ name, value, ok }) => ({ name, value, ok })), opinions: t.opinions })),
+    tokens: [...tokens.values()].reverse().map((t) => ({ token: t.token, symbol: t.symbol, at: t.at, verdict: t.verdict ?? (Date.now() < t.at + 180_000 ? 'Too new. First look after 3 minutes.' : 'In line for its first look.'), checks: t.checks?.map(({ name, value, ok }) => ({ name, value, ok })), opinions: t.opinions })),
   };
 }
