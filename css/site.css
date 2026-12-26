@@ -242,6 +242,12 @@ input::placeholder { color: #8f8f8f; opacity: 1; }
 .close h2 span { display: block; }
 .close .hero-links { margin-top: 36px; }
 
+/* Page not found */
+.lost { display: grid; gap: 20px; justify-items: start; align-content: center; min-height: 70vh; padding-block: 72px; }
+.lost svg { width: min(400px, 100%); height: auto; margin-bottom: 16px; }
+.lost p { color: var(--mute); }
+.lost-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
 footer { border-top: 1px solid var(--line); color: var(--mute); }
 .foot { display: grid; gap: 14px; padding-block: 48px; }
 .foot p { max-width: 80ch; }
