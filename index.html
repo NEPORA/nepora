@@ -85,7 +85,7 @@
     <section class="chapter" data-name="Four agents">
       <div class="wrap">
         <h2>Four agents. Each has one job.</h2>
-        <div><p class="strong">Lookout finds, Sounder measures, Warden doubts, Pilot trades.</p><p>They run on your own computer and read real launches on Robinhood Chain. A token must pass seven checks before they even discuss it.</p><a class="more" href="#agents">Watch them decide</a></div>
+        <div><p class="strong">Lookout finds, Sounder measures, Warden doubts, Pilot trades.</p><p>They read real launches on Robinhood Chain. A token must pass seven checks before they even discuss it, and most never do.</p><a class="more" href="#agents">Watch them decide</a></div>
       </div>
     </section>
     <section class="chapter" data-name="Two keys">
@@ -118,10 +118,12 @@
         <img src="assets/art/agents.svg" alt="" width="420" height="300">
         <div>
           <h3>Run the agents</h3>
-          <p>Install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer. <a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">Download NEPORA</a> and unzip it, then open a terminal in its <b>app</b> folder and run:</p>
+          <p><a href="#agents">Try them on this page</a> first, with nothing to install. To keep them running with your own rules, install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, then <a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">download NEPORA</a> and unzip it.</p>
+          <p><b>On Windows,</b> open the <b>app</b> folder and double-click <b>start.cmd</b>.</p>
+          <p><b>On Mac or Linux,</b> open a terminal in the <b>app</b> folder and run:</p>
           <pre><code>npm install
 npm start</code></pre>
-          <p>Open <b>localhost:4680</b> in your browser.</p>
+          <p>The agents open at <b>localhost:4680</b>.</p>
           <a class="more" href="docs.html#start">Read the full guide</a>
         </div>
       </article>
@@ -146,7 +148,7 @@ npm start</code></pre>
   <section class="wrap block" id="agents">
     <div class="head">
       <h2>Four agents, one room, and a rulebook they cannot edit</h2>
-      <p>They watch new tokens on Robinhood Chain and run on your own computer. Pick an example and read how they decide. These four tokens are made up. In the app they are real. The seven checks run in code before any AI model is asked, and one failure ends it.</p>
+      <p>They are working below, in your browser, on real tokens. Seven checks run in code before anyone gives an opinion, and one failure ends it. Here they follow the built-in rules with pretend money. In the app you can add an AI model and trade for real.</p>
     </div>
 
     <ul class="crew">
@@ -156,10 +158,22 @@ npm start</code></pre>
       <li><svg class="mark" aria-hidden="true"><use href="#m-pilot"/></svg><div><h3>Pilot</h3><p>Trades, but only when the others agree.</p></div></li>
     </ul>
 
+    <div class="refusals">
+      <div>
+        <h3>Refusing is most of the job</h3>
+        <p>Most new tokens never get a single buyer, or their pool holds too little ETH to sell back into. The agents can go hours without a trade. That means the checks are working, not that the agents are broken.</p>
+      </div>
+      <dl>
+        <div><dt>Launched in two hours</dt><dd id="nLaunched">…</dd></div>
+        <div><dt>Bought by anyone</dt><dd id="nBought">…</dd></div>
+        <div><dt>Refused here</dt><dd id="nRefused">…</dd></div>
+      </dl>
+    </div>
+
     <div class="room">
-      <p class="example"><b>Example</b> Made-up tokens. The app trades real ones.</p>
-      <div class="picks" role="group" aria-label="Example launches" id="picks"></div>
-      <div class="room-body">
+      <p class="live"><b>Live</b> <span id="liveText" role="status">Reading Robinhood Chain…</span></p>
+      <div class="picks" role="group" aria-label="Real launches" id="picks"></div>
+      <div class="room-body" id="roomBody" hidden>
         <div class="checks">
           <h3>Seven checks</h3>
           <ul id="checks"></ul>
@@ -168,13 +182,15 @@ npm start</code></pre>
           <h3>The room</h3>
           <ol id="talk" aria-live="polite"></ol>
           <p id="verdict" class="verdict"></p>
+          <a id="onChain" class="more" target="_blank" rel="noopener">See this token on chain</a>
         </div>
       </div>
       <div class="sure">
         <label for="sure">Sounder and Warden must both be at least <output id="sureOut" for="sure">60%</output> sure</label>
-        <input id="sure" type="range" min="50" max="95" step="5" value="60">
+        <input id="sure" type="range" min="50" max="95" step="5" value="60" disabled>
       </div>
     </div>
+    <p class="note room-note">Strangers choose the token names. A token shown here is not a recommendation. Your browser reads public Robinhood Chain servers directly, and these agents stop when you leave this page.</p>
   </section>
 
   <section class="vault" id="vault">
@@ -219,7 +235,7 @@ npm start</code></pre>
     <div class="wrap block">
       <div class="head">
         <h2>What happens when a quantum computer comes for your keys</h2>
-        <p>Most crypto wallets rely on one kind of key. A large enough quantum computer could work out the private key from the public one. No such machine exists yet. Run the attack to see what it would reach.</p>
+        <p>Most crypto wallets rely on one kind of key. A large enough quantum computer could work out the private key from the public one. No such machine exists yet, so this is a simulation of what it would reach.</p>
       </div>
       <div class="tanks" id="tanks">
         <div class="tank falls"><div class="tank-box" aria-hidden="true"><i style="height:92%"></i></div><h3>An ordinary wallet</h3><p class="tank-amt" data-full="10"></p><p class="tank-why">One key guards everything.</p></div>
@@ -227,8 +243,18 @@ npm start</code></pre>
         <div class="tank"><div class="tank-box gated" aria-hidden="true"><i id="tankVault"></i></div><h3>Your NEPORA vault</h3><p class="tank-amt" id="tankVaultAmt"></p><p class="tank-why">Needs a one-time hash key too. No known quantum attack can forge it.</p></div>
       </div>
       <div class="attack">
-        <button class="btn red" type="button" id="attack">Run the quantum attack</button>
+        <button class="btn red" type="button" id="attack">Simulate the attack</button>
         <p id="attackOut" role="status"></p>
+      </div>
+      <div class="try">
+        <div>
+          <h3>The one-time key is real. Test it.</h3>
+          <p>This runs the vault’s own key code in your browser. It makes a key, signs one move, then tries to pass off 200 forged signatures. It shows that the lock refuses forgeries. It is not proof against a quantum computer, because nobody has one to test with.</p>
+        </div>
+        <div>
+          <button class="btn quiet" type="button" id="tryKey" disabled>Test a one-time key</button>
+          <p id="tryOut" role="status"></p>
+        </div>
       </div>
       <div class="facts">
         <div><h3>The machine is getting smaller</h3><p>In March 2026, Google researchers estimated that fewer than 500,000 physical qubits could break this kind of key in minutes. <a href="https://arxiv.org/abs/2603.28846" target="_blank" rel="noopener">Read the paper</a></p></div>
@@ -287,6 +313,8 @@ npm start</code></pre>
     <div class="faq">
       <details open><summary>Can I use NEPORA with real money today?</summary><p>Yes, at your own risk. The app starts with pretend money, and real trading stays off until you switch it on. The vault works on Robinhood Chain and always holds real money. The code is new, and nobody outside NEPORA has reviewed it. A bug could lose your funds, so start with very little.</p></details>
       <details><summary>What does it cost?</summary><p>NEPORA charges nothing. With real money, you pay the network’s gas and the fees that each token’s own pool takes, often 1% to 5% per trade. An AI model may cost money if you choose a paid one.</p></details>
+      <details><summary>Why do the agents refuse almost everything?</summary><p>Most new tokens have no buyers, an empty pool or a creator who launches dozens at a time. Buying those is how money disappears. You can loosen the checks under Rules in the app, but each one you loosen lets more bad tokens in.</p></details>
+      <details><summary>Has the code been checked?</summary><p>Automatic tests cover the vault, the factory and the agents, and all of the code is public. Nobody outside NEPORA has reviewed it. <a href="docs.html#tested">See what was tested and what was not</a>.</p></details>
       <details><summary>Do the agents work while my computer is off?</summary><p>No. They run on your computer, so they only buy and sell while the app is open and online. A stop cannot sell for you when it is closed.</p></details>
       <details><summary>Which network is it for?</summary><p>Robinhood Chain, an Ethereum layer 2 built on Arbitrum technology. The agents trade new tokens from the Pons launchpad there, and your vault sits on the same network. NEPORA is not affiliated with Robinhood or Pons.</p></details>
       <details><summary>What makes the agents personal?</summary><p>They run on your own computer, with your limits and the AI model you choose. Without a model, they use built-in rules. Your trading wallet’s key is made there and stays there.</p></details>
@@ -314,7 +342,7 @@ npm start</code></pre>
       <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     </div>
     </div>
-    <p>The examples on this page use pretend money and made-up tokens. NEPORA is not affiliated with Robinhood. Nothing here is financial advice.</p>
+    <p>The agents on this page use pretend money. The quantum attack is a simulation. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
   </div>
 </footer>
 

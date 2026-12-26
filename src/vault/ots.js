@@ -32,6 +32,11 @@ export function sign(secret, index, message) {
   return { seed, chains: digits(message).map((d, i) => climb(seed, i, startOf(secret, index, i), 0, d)) };
 }
 
+/** The commitment that a signature belongs to, worked out the way the contract does it. */
+export function signer(message, { seed, chains }) {
+  return keccak256(concat([seed, ...digits(message).map((d, i) => climb(seed, i, chains[i], d, 15))]));
+}
+
 /** Which key number does this commitment belong to? Tries the likely ones first. */
 export function findIndex(secret, commitment, hint = 0) {
   const tried = new Set();

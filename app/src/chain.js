@@ -47,6 +47,17 @@ export async function newLaunches(from, to) {
   return found.filter((l) => l.args.pairToken === zeroAddress).map((l) => ({ token: l.args.token, deployer: l.args.deployer, startTick: l.args.startTick, block: l.blockNumber }));
 }
 
+/** How often each of these tokens was bought from its pool. Tokens that nobody bought are missing. */
+export async function countBuys(tokens, from, to) {
+  const count = new Map();
+  if (!tokens.length) return count;
+  for (const l of await logs({ address: tokens, event: TRANSFER, args: { from: A.poolManager } }, from, to)) {
+    const token = getAddress(l.address);
+    count.set(token, (count.get(token) ?? 0) + 1);
+  }
+  return count;
+}
+
 /** The parts of a launch that never change. */
 export async function describe(launch) {
   const { token, block } = launch;

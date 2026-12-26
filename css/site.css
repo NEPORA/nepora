@@ -129,8 +129,8 @@ code, .addr, .paper, input[placeholder^="0x"], #recPaper, #paperCheck { font-fam
 .crew p { margin-top: 4px; color: var(--mute); }
 .mark { display: block; width: 88px; height: 88px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: #000; }
 .room { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
-.example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 28px; border-bottom: 1px solid var(--line); color: #d4d4d4; font-size: .9375rem; }
-.example b { padding: 2px 10px; border-radius: 6px; background: var(--red); color: #000; font-weight: 600; }
+.live { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 28px; border-bottom: 1px solid var(--line); color: #d4d4d4; font-size: .9375rem; }
+.live b { padding: 2px 10px; border-radius: 6px; background: var(--red); color: #000; font-weight: 600; }
 .picks { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .picks button { flex: 1 0 auto; min-height: 58px; padding: 0 20px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--mute); font: 700 1.1875rem/1 var(--sans); cursor: pointer; }
 .picks button:last-child { border-right: 0; }
@@ -157,6 +157,20 @@ code, .addr, .paper, input[placeholder^="0x"], #recPaper, #paperCheck { font-fam
 .verdict.yes { color: var(--good); }
 .sure { padding: 20px 28px; border-top: 1px solid var(--line); }
 .sure input { max-width: 460px; }
+.picks button small { display: block; margin-top: 6px; font: 500 .8125rem/1 var(--sans); opacity: .8; }
+.picks button { min-height: 68px; }
+.talk .more { align-self: flex-start; margin-top: 12px; }
+.room-note { margin-top: 16px; max-width: 90ch; }
+.refusals { display: grid; grid-template-columns: 1fr 1.3fr; gap: 28px 64px; align-items: end; margin-bottom: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.refusals h3, .try h3 { margin-bottom: 10px; font-size: 1.375rem; }
+.refusals p, .try p { color: var(--mute); }
+.refusals dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; }
+.refusals dl div { display: flex; flex-direction: column-reverse; gap: 8px; }
+.refusals dt { color: var(--mute); font-size: .9375rem; line-height: 1.35; }
+.refusals dd { margin: 0; font: 700 clamp(1.75rem, 3.4vw, 2.75rem)/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.try { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px 64px; align-items: center; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+#tryOut { min-height: 3.2em; margin-top: 14px; color: var(--text); }
+[hidden] { display: none !important; }
 @keyframes say { from { opacity: 0; transform: translateY(8px); } }
 
 /* Vault */
@@ -278,6 +292,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .card.wide { grid-template-columns: 1fr; gap: 28px; }
   .card.wide img { height: 290px; }
   .attack { flex-direction: column; align-items: flex-start; }
+  .refusals, .try { grid-template-columns: 1fr; }
   .spec { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 759px) {

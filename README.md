@@ -10,7 +10,9 @@ Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 
 ## Run the agents
 
-You need [Node.js](https://nodejs.org) 20.11 or newer.
+The [website](https://nepora-app.netlify.app/#agents) runs the same agents in your browser with real launches and pretend money, so you can watch them first.
+
+To run them yourself you need [Node.js](https://nodejs.org) 20.11 or newer. On Windows, [download the zip](https://github.com/NEPORA/nepora/archive/refs/heads/main.zip), unzip it and double-click `app/start.cmd`. Anywhere else:
 
 ```
 git clone https://github.com/NEPORA/nepora.git
@@ -29,6 +31,8 @@ Open http://localhost:4680. The agents stop when you close the terminal.
 4. **Pilot** buys only when both are sure enough, then sells on a fall, a rise or a time limit.
 
 All limits are under **Rules** in the app.
+
+Almost every new token is refused, and hours can pass without a trade. That is normal: most launches never get a single buyer.
 
 ### Use an AI model
 
@@ -72,6 +76,8 @@ npm install
 npm run build
 npm test
 ```
+
+`src/live` is the website's version of the agents. It uses the app's own files from `app/src`, and `npm run build` bundles it into `js/live.js`.
 
 `npm test` reads the live network. The swap test buys and sells on a private copy of it and sends nothing.
 

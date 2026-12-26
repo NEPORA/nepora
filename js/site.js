@@ -5,7 +5,7 @@ const TRADE_SHARE = 0.05;  // one trade uses 5% of the agents' money
 const $ = (id) => document.getElementById(id);
 const eth = (n) => n.toFixed(n > 0 && n < 0.1 ? 3 : 2) + ' ETH';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { share: 8, pick: 0, risk: 0 };
+const state = { share: 8, risk: 0 };
 const working = () => TOTAL * state.share / 100;
 const tradeSize = () => working() * TRADE_SHARE;
 
@@ -34,99 +34,23 @@ function showShare() {
   $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b>.`;
   setGate(state.share);
   showRisk();
-  showVerdict();
   showTanks();
 }
 
-/* The room */
-const CHECKS = [
-  { key: 'sell', name: 'Can be sold right back', ok: (v) => v, show: (v) => (v ? 'Yes' : 'No'), why: 'nobody can sell it back' },
-  { key: 'fee', name: 'Fee on each trade, 5% at most', ok: (v) => v <= 5, show: (v) => v + '%', why: 'the fee is too high' },
-  { key: 'creator', name: 'Creator holds, 5% at most', ok: (v) => v <= 5, show: (v) => v + '%', why: 'the creator holds too much' },
-  { key: 'largest', name: 'Largest holder, 10% at most', ok: (v) => v <= 10, show: (v) => v + '%', why: 'one holder owns too much' },
-  { key: 'ten', name: 'Top ten hold, 35% at most', ok: (v) => v <= 35, show: (v) => v + '%', why: 'ten wallets own too much' },
-  { key: 'pool', name: 'ETH in the pool, 1 at least', ok: (v) => v >= 1, show: (v) => v + ' ETH', why: 'the pool is too shallow' },
-  { key: 'dead', name: 'Creator’s launches in 2 hours, 2 at most', ok: (v) => v <= 2, show: String, why: 'the creator keeps launching tokens' },
-];
-const LAUNCHES = [
-  { name: 'PELICAN', sell: true, fee: 2, creator: 3, largest: 6, ten: 24, pool: 14, dead: 1, s: 78, w: 70,
-    find: 'PELICAN has 112 holders after 9 minutes.', sound: 'Buyers and sellers are both active, and the pool is deep enough to leave.', ward: 'I looked for a reason to refuse and did not find one.' },
-  { name: 'FOGHORN', sell: false, fee: 4, creator: 2, largest: 5, ten: 21, pool: 9, dead: 1,
-    find: 'FOGHORN doubled in 4 minutes. All buys so far.' },
-  { name: 'BARNACLE', sell: true, fee: 3, creator: 4, largest: 9, ten: 33, pool: 1.2, dead: 2, s: 72, w: 48,
-    find: 'BARNACLE has 41 holders and is climbing slowly.', sound: 'It is thin, but the holders are spread out. I lean towards buying.', ward: 'Every number is close to its limit. I do not like that.' },
-  { name: 'KEELHAUL', sell: true, fee: 5, creator: 18, largest: 18, ten: 57, pool: 11, dead: 6,
-    find: 'KEELHAUL is trending, with 300 buys in 6 minutes.' },
-];
-let timers = [];
-
-$('picks').innerHTML = LAUNCHES.map((l, i) => `<button type="button" data-i="${i}">${l.name}</button>`).join('');
-$('picks').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (b) { state.pick = Number(b.dataset.i); showRoom(true); }
-});
-$('sure').addEventListener('input', () => showRoom(false));
-
-function decide(launch) {
-  const failed = CHECKS.filter((c) => !c.ok(launch[c.key]));
-  const need = Number($('sure').value);
-  if (failed.length) return { failed, buy: false };
-  return { failed, need, buy: launch.s >= need && launch.w >= need };
-}
-
-function script(launch, d) {
-  const lines = [['lookout', 'Lookout', launch.find]];
-  if (d.failed.length) {
-    const others = d.failed.length - 1;
-    const more = others ? ` ${others} other check${others > 1 ? 's' : ''} failed too.` : '';
-    lines.push(['warden', 'Warden', `Refused: ${d.failed[0].why}.${more} No need to ask a model.`]);
-    lines.push(['pilot', 'Pilot', 'Standing down.']);
-    return lines;
-  }
-  lines.push(['sounder', 'Sounder', `${launch.sound} ${launch.s}% sure.`]);
-  lines.push(['warden', 'Warden', `${launch.ward} ${launch.w}% sure it is safe to try.`]);
-  lines.push(['pilot', 'Pilot', d.buy ? 'Both agree. Buying a small amount with a stop at 25% down.' : `They are not both ${d.need}% sure. Standing down.`]);
-  return lines;
-}
-
-function showRoom(animate) {
-  timers.forEach(clearTimeout);
-  timers = [];
-  const launch = LAUNCHES[state.pick];
-  $('sureOut').textContent = $('sure').value + '%';
-  document.querySelectorAll('#picks button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === state.pick)));
-  $('checks').innerHTML = CHECKS.map((c) => {
-    const ok = c.ok(launch[c.key]);
-    return `<li class="${ok ? '' : 'fail'}">${c.name}<span>${c.show(launch[c.key])}</span><b>${ok ? 'Pass' : 'Fail'}</b></li>`;
-  }).join('');
-
-  const lines = script(launch, decide(launch));
-  const say = ([mark, who, text]) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<svg class="mark" aria-hidden="true"><use href="#m-${mark}"/></svg><div><b>${who}</b>${text}</div>`;
-    $('talk').append(li);
-  };
-  $('talk').textContent = '';
-  $('verdict').textContent = '';
-  if (!animate || calm.matches) {
-    lines.forEach(say);
-    showVerdict();
-    return;
-  }
-  lines.forEach((line, i) => timers.push(setTimeout(() => {
-    say(line);
-    if (i === lines.length - 1) { timers = []; showVerdict(); }
-  }, i * 700)));
-}
-
-function showVerdict() {
-  if (timers.length) return; // still talking
-  const { buy } = decide(LAUNCHES[state.pick]);
-  $('verdict').className = 'verdict ' + (buy ? 'yes' : 'no');
-  $('verdict').textContent = buy
-    ? `Bought with ${eth(tradeSize())}, 5% of what you let through.`
-    : 'No trade. Nothing was spent.';
-}
+/* The room: js/live.js runs the agents' own code. It is large, so it loads only when someone comes near. */
+const loadLive = () => {
+  if (loadLive.done) return;
+  loadLive.done = true;
+  const s = document.createElement('script');
+  s.src = 'js/live.js';
+  s.onerror = () => { $('liveText').textContent = 'The live agents could not load. Reload the page to try again.'; };
+  document.body.append(s);
+};
+if ('IntersectionObserver' in window) {
+  const near = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) { near.disconnect(); loadLive(); } }, { rootMargin: '900px 0px' });
+  near.observe($('agents'));
+  near.observe($('quantum'));
+} else loadLive();
 
 /* What can go wrong */
 const RISKS = [
@@ -166,7 +90,7 @@ function showTanks() {
   document.querySelector('.tank-amt[data-full]').textContent = eth(attacked ? 0 : TOTAL);
   $('tankWorkAmt').textContent = eth(attacked ? 0 : working());
   $('tankVaultAmt').textContent = eth(rest);
-  $('attack').textContent = attacked ? 'Start again' : 'Run the quantum attack';
+  $('attack').textContent = attacked ? 'Start again' : 'Simulate the attack';
   $('attackOut').textContent = attacked
     ? `The ordinary wallet lost all 10 ETH. With NEPORA, ${eth(working())} is gone and ${eth(rest)} is still in the vault.`
     : '';
@@ -217,5 +141,4 @@ $('keyForm').addEventListener('submit', async (e) => {
   }
 });
 
-showRoom(false);
 showShare();

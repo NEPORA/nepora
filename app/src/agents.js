@@ -3,7 +3,7 @@ import { model, settings } from './settings.js';
 
 const pct = (n) => `${Math.round(n * 10) / 10}%`;
 export const CHECKS = [
-  { key: 'roundTrip', name: 'Loss if sold right back', ok: (m) => m.roundTrip <= settings.roundTrip, show: (m) => (m.roundTrip >= 100 ? 'no sale' : pct(m.roundTrip)), why: 'it cannot be sold back at a fair price' },
+  { key: 'roundTrip', name: 'Loss if sold right back', ok: (m) => m.roundTrip <= settings.roundTrip, show: (m) => (m.roundTrip >= 100 ? '100% lost' : pct(m.roundTrip)), why: 'the pool cannot buy it back at a fair price right now' },
   { key: 'fee', name: 'Fee on each trade', ok: (m) => m.fee <= settings.fee, show: (m) => pct(m.fee), why: 'the fee is too high' },
   { key: 'creator', name: 'Creator holds', ok: (m) => m.creator <= settings.creator, show: (m) => pct(m.creator), why: 'the creator holds too much' },
   { key: 'largest', name: 'Largest holder', ok: (m) => m.largest <= settings.largest, show: (m) => pct(m.largest), why: 'one holder owns too much' },

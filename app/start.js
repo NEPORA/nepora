@@ -1,4 +1,5 @@
 // NEPORA agents: npm start, then open http://localhost:4680
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -42,5 +43,7 @@ const server = http.createServer(async (req, res) => {
     json(res, 200, state());
   } catch (e) { json(res, 400, { error: String(e.shortMessage ?? e.message).split('\n')[0] }); }
 });
-server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Are the agents already running? Open http://localhost:${PORT}` : e.message); process.exit(1); });
-server.listen(PORT, '127.0.0.1', () => { console.log(`\n  NEPORA agents are awake.\n  Open http://localhost:${PORT}\n\n  They stop when you close this window.\n`); start(); });
+/** start.cmd sets NEPORA_OPEN, so a double-click ends with the page on screen. */
+const show = () => { if (process.env.NEPORA_OPEN && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}`], { stdio: 'ignore', windowsHide: true }).unref(); };
+server.on('error', (e) => { if (e.code === 'EADDRINUSE') show(); console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Are the agents already running? Open http://localhost:${PORT}` : e.message); process.exit(1); });
+server.listen(PORT, '127.0.0.1', () => { console.log(`\n  NEPORA agents are awake.\n  Open http://localhost:${PORT}\n\n  They stop when you close this window.\n`); show(); start(); });
