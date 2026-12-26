@@ -1,5 +1,6 @@
 // A small local chain for tests, in plain JavaScript. It speaks the wallet and node calls that viem uses.
 // With `fork` it reads the state of a real network and keeps every change to itself.
+import nodeHttp from 'node:http';
 import { createBlock } from '@ethereumjs/block';
 import { createCustomCommon, Hardfork, Mainnet } from '@ethereumjs/common';
 import { createEVM } from '@ethereumjs/evm';
@@ -7,7 +8,7 @@ import { MerkleStateManager, RPCStateManager } from '@ethereumjs/statemanager';
 import { createTxFromRLP } from '@ethereumjs/tx';
 import { Account, createAccount, createAddressFromString, fetchFromProvider } from '@ethereumjs/util';
 import { createVM, runTx } from '@ethereumjs/vm';
-import { bytesToHex, createPublicClient, createWalletClient, custom, defineChain, hexToBytes, keccak256, numberToHex, parseEther, stringToHex } from 'viem';
+import { bytesToHex, createPublicClient, createWalletClient, custom, defineChain, fallback, http, hexToBytes, keccak256, numberToHex, parseEther, stringToHex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
 const GAS = 30_000_000n;
@@ -19,6 +20,22 @@ class ForkState extends RPCStateManager {
     const [balance, nonce, code] = await Promise.all([get('eth_getBalance'), get('eth_getTransactionCount'), get('eth_getCode')]);
     return createAccount({ balance: BigInt(balance), nonce: BigInt(nonce), codeHash: hexToBytes(keccak256(code)) });
   }
+}
+
+/** One local address that passes reads on to several free servers, so that a busy one does not stop a test. */
+export async function relay(urls) {
+  const { request } = fallback(urls.map((u) => http(u, { timeout: 8_000, retryCount: 0 })), { retryCount: 3, retryDelay: 400 })({});
+  const server = nodeHttp.createServer(async (req, res) => {
+    let body = '';
+    for await (const part of req) body += part;
+    const { id, method, params } = JSON.parse(body);
+    let answer;
+    try { answer = { result: await request({ method, params }) }; } catch (e) { answer = { error: { code: -32000, message: e.details ?? e.message } }; }
+    res.setHeader('content-type', 'application/json').end(JSON.stringify({ jsonrpc: '2.0', id, ...answer }));
+  });
+  server.on('connection', (s) => s.unref()).unref();
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return `http://127.0.0.1:${server.address().port}`;
 }
 
 export async function localChain({ fork, chainId = 31337 } = {}) {
