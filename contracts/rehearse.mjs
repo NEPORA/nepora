@@ -15,16 +15,16 @@ export async function rehearse({ from, urls = process.env.NEPORA_FORK ? [process
   for (const url of urls) {
     try { return await once(from, url, say); } catch (e) {
       if (e instanceof Failed) throw e;
-      last = e; say(`${new URL(url).host} tidak bisa menyelesaikan uji.`);
+      last = e; say(`${new URL(url).host} could not finish the rehearsal.`);
     }
   }
-  throw new Error('Semua server gagal: ' + String(last?.shortMessage ?? last?.message ?? last).split('\n')[0], { cause: last });
+  throw new Error('Every server failed: ' + String(last?.shortMessage ?? last?.message ?? last).split('\n')[0], { cause: last });
 }
 
 async function once(from, url, say) {
   const real = createPublicClient({ transport: http(url, { timeout: 20_000 }) });
   const [id, head] = await Promise.all([real.getChainId(), real.getBlock()]);
-  if (id !== 4663) throw new Error('Server uji menjawab dari jaringan yang salah.');
+  if (id !== 4663) throw new Error('The server answered from the wrong network.');
 
   // The real network runs the code, but nothing is signed or sent
   const keys = [publicKey(newSecret(), 0), publicKey(newSecret(), 0)];
@@ -32,12 +32,12 @@ async function once(from, url, say) {
     real.call({ account: from, data: factoryBytecode }),
     real.simulateContract({ account: from, address: EMPTY, abi: factoryAbi, functionName: 'create', args: keys, stateOverride: [{ address: EMPTY, code: factoryRuntime }] }),
   ]);
-  if (made.data?.toLowerCase() !== factoryRuntime) throw new Failed('Robinhood Chain menghasilkan kode yang berbeda.');
-  say('Simulasi di Robinhood Chain: lolos.');
+  if (made.data?.toLowerCase() !== factoryRuntime) throw new Failed('Robinhood Chain produced different code.');
+  say('Simulation on Robinhood Chain: passed.');
 
   // Then the whole life of a vault on a private copy of the network
   const c = await localChain({ chainId: 4663, fork: { url, block: head.number, time: head.timestamp } });
   const wallet = c.wallet(getAddress(c.accounts[0]));
   await trial({ pub: c.pub, wallet, factory: await deployFactory({ pub: c.pub, wallet }) });
-  say('Pasang, isi, dan keluarkan ETH di salinan jaringan: lolos.');
+  say('Deploy, fill and empty a vault on a copy of the network: passed.');
 }
