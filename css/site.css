@@ -129,6 +129,8 @@ code, .addr, .paper, input[placeholder^="0x"], #recPaper, #paperCheck { font-fam
 .crew p { margin-top: 4px; color: var(--mute); }
 .mark { display: block; width: 88px; height: 88px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: #000; }
 .room { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 28px; border-bottom: 1px solid var(--line); color: #d4d4d4; font-size: .9375rem; }
+.example b { padding: 2px 10px; border-radius: 6px; background: var(--red); color: #000; font-weight: 600; }
 .picks { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .picks button { flex: 1 0 auto; min-height: 58px; padding: 0 20px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--mute); font: 700 1.1875rem/1 var(--sans); cursor: pointer; }
 .picks button:last-child { border-right: 0; }
@@ -309,6 +311,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .picks button:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .checks, .talk, .keycheck form { padding: 22px 18px; }
   .sure { padding: 18px; }
+  .example { padding-inline: 18px; }
   .field { flex-direction: column; }
   .field input { flex: none; }
   .tanks { grid-template-columns: 1fr; }
