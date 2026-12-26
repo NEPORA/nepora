@@ -1,0 +1,33 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  code:
+    name: Lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci --prefix app
+      - run: npm run lint
+      - run: node --test $(ls test/*.test.mjs | grep -vE '/(app|trade)\.test')
+  network:
+    # These read public Robinhood Chain servers, which sometimes refuse or slow down
+    name: Tests on the live network
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci --prefix app
+      - run: node --test test/app.test.mjs test/trade.test.mjs

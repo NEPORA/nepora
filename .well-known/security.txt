@@ -1,0 +1,5 @@
+Contact: https://github.com/NEPORA/nepora/security/advisories/new
+Expires: 2027-12-26T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/NEPORA/nepora/blob/main/SECURITY.md
+Canonical: https://nepora-app.netlify.app/.well-known/security.txt

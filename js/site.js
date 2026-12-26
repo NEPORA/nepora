@@ -4,7 +4,6 @@ const TOTAL = 10;          // pretend ETH
 const TRADE_SHARE = 0.05;  // one trade uses 5% of the agents' money
 const $ = (id) => document.getElementById(id);
 const eth = (n) => n.toFixed(n > 0 && n < 0.1 ? 3 : 2) + ' ETH';
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const state = { share: 8, risk: 0 };
 const working = () => TOTAL * state.share / 100;
 const tradeSize = () => working() * TRADE_SHARE;
@@ -31,7 +30,7 @@ function showShare() {
   $('shareOut').textContent = state.share + '%';
   $('vaultAmt').textContent = rest;
   $('workAmt').textContent = eth(working());
-  $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b>.`;
+  $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b>. Example amounts, not results.`;
   setGate(state.share);
   showRisk();
   showTanks();
@@ -139,6 +138,14 @@ $('keyForm').addEventListener('submit', async (e) => {
   } finally {
     btn.disabled = false;
   }
+});
+
+/* Copy buttons */
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select it and copy'; }
+  setTimeout(() => { b.textContent = 'Copy address'; }, 2000);
 });
 
 showShare();

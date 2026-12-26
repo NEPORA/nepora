@@ -36,6 +36,7 @@
       <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
       <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     </div>
+    <a class="docs-link" href="docs.html">Docs</a>
     <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
     <a class="btn connect" href="vault.html#connect">Connect<span>&nbsp;wallet</span></a>
     <nav id="nav" aria-label="Main">
@@ -46,7 +47,7 @@
       <a href="#quantum">Quantum</a>
       <a href="#key-check">Key check</a>
       <a href="#token">$NEPORA</a>
-      <a href="docs.html">Docs</a>
+      <a class="in-menu" href="docs.html">Docs</a>
     </nav>
   </div>
 </header>
@@ -68,10 +69,10 @@
           <div class="hero-links"><a class="btn" href="#start">Get the agents</a> <a class="btn quiet" href="vault.html">Make a vault</a></div>
         </div>
         <div class="control">
-          <label for="share">Let through <output id="shareOut" for="share">8%</output> of 10 ETH in pretend money</label>
+          <label for="share">Example: let through <output id="shareOut" for="share">8%</output> of 10 ETH in pretend money</label>
           <input id="share" type="range" min="1" max="25" value="8">
           <dl><div><dt>In the vault</dt><dd id="vaultAmt">9.20 ETH</dd></div><div><dt>With the agents</dt><dd id="workAmt">0.80 ETH</dd></div></dl>
-          <p id="worst" aria-live="polite">If every trade failed, you would keep <b>9.20 ETH</b>.</p>
+          <p id="worst" aria-live="polite">If every trade failed, you would keep <b>9.20 ETH</b>. Example amounts, not results.</p>
         </div>
       </div>
     </section>
@@ -108,6 +109,17 @@
     </section>
   </div>
 
+  <section class="wrap block" id="look">
+    <div class="head">
+      <h2>This is what you get</h2>
+      <p>Two real screens, not drawings. The agents use pretend money here, and the vault holds test money that never left our own computer.</p>
+    </div>
+    <div class="shots">
+      <figure><a href="assets/shots/agents.webp"><img src="assets/shots/agents.webp" alt="The agents app: Lookout reports new launches and Warden refuses two of them, with 1 ETH of pretend money" width="1200" height="800" loading="lazy"></a><figcaption><b>The agents.</b> They look at new launches and say why they refuse one.</figcaption></figure>
+      <figure><a href="assets/shots/vault.webp"><img src="assets/shots/vault.webp" alt="The vault page after 0.08 ETH went out: the gate is shut again and 0.92 ETH is left" width="1200" height="900" loading="lazy"></a><figcaption><b>The vault.</b> 0.08 ETH went through with two keys, and the gate shut again.</figcaption></figure>
+    </div>
+  </section>
+
   <section class="wrap block" id="start">
     <div class="head">
       <h2>Start with pretend money</h2>
@@ -118,7 +130,7 @@
         <img src="assets/art/agents.svg" alt="" width="420" height="300">
         <div>
           <h3>Run the agents</h3>
-          <p><a href="#agents">Try them on this page</a> first, with nothing to install. To keep them running with your own rules, <a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">download NEPORA</a> and unzip it.</p>
+          <p><a href="#agents">Try them on this page</a> first, with nothing to install. To keep them running with your own rules, <a href="https://github.com/NEPORA/nepora/releases/latest/download/nepora.zip">download NEPORA</a> and unzip it.</p>
           <p><b>On Windows,</b> open the <b>app</b> folder and double-click <b>start.cmd</b>. It sets up everything it needs inside that folder.</p>
           <p><b>On Mac or Linux,</b> install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, open a terminal in the <b>app</b> folder and run:</p>
           <pre><code>npm install
@@ -191,6 +203,22 @@ npm start</code></pre>
       </div>
     </div>
     <p class="note room-note">Strangers choose the token names. A token shown here is not a recommendation. Your browser reads public Robinhood Chain servers directly, and these agents stop when you leave this page.</p>
+  </section>
+
+  <section class="wrap block" id="different">
+    <div class="head">
+      <h2>How it differs from a hosted trading bot</h2>
+      <p>Many trading bots run on somebody else’s server. That is easier, and it means you trust them with the key.</p>
+    </div>
+    <div class="scroll"><table class="versus">
+      <thead><tr><td></td><th scope="col">A typical hosted bot</th><th scope="col">NEPORA</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Who holds the trading key</th><td data-who="Hosted bot">Often the service</td><td data-who="NEPORA">You. It stays on your computer</td></tr>
+        <tr><th scope="row">Before it buys</th><td data-who="Hosted bot">Depends on the bot</td><td data-who="NEPORA">Seven checks in public code, and one failure ends it</td></tr>
+        <tr><th scope="row">If the trading key is stolen</th><td data-who="Hosted bot">You can lose all you gave the bot</td><td data-who="NEPORA">You can lose what you let through. The vault needs two other keys</td></tr>
+        <tr><th scope="row">While your computer is off</th><td data-who="Hosted bot">It keeps working</td><td data-who="NEPORA">It stops, and cannot sell for you</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <section class="vault" id="vault">
@@ -289,6 +317,8 @@ npm start</code></pre>
       <div><dt>Agents trade on</dt><dd>Pons</dd></div>
       <div><dt>NEPORA’s fee</dt><dd>None</dd></div>
     </dl>
+    <p class="official">Every vault comes from one public contract. It is not a token, so do not send money to it.</p>
+    <p class="official"><a class="addr" href="https://robinhoodchain.blockscout.com/address/0xd16e34d515Dd57fBd83284d29bF42C745d0899C5" target="_blank" rel="noopener">0xd16e34d515Dd57fBd83284d29bF42C745d0899C5</a> <button class="copy" type="button" data-copy="0xd16e34d515Dd57fBd83284d29bF42C745d0899C5">Copy address</button></p>
   </section>
 
   <section class="token" id="token">
@@ -336,13 +366,13 @@ npm start</code></pre>
   <div class="wrap foot">
     <div class="foot-row">
       <a class="brand" href="./" aria-label="NEPORA home"><img src="assets/logo.svg" width="25" height="28" alt=""><span>NEPORA</span></a>
-      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a></p>
+      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a> <a href="docs.html#roadmap">Roadmap</a> <a href="docs.html#changelog">Changelog</a> <a href="docs.html#contact">Contact</a></p>
       <div class="social">
       <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
       <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     </div>
     </div>
-    <p>The agents on this page use pretend money. The quantum attack is a simulation. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
+    <p>The agents on this page use pretend money. The quantum attack is a simulation. New tokens usually lose most of their value, and nobody outside NEPORA has reviewed the code. Use only what you can afford to lose. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
   </div>
 </footer>
 

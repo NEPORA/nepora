@@ -4,10 +4,12 @@
   "type": "commonjs",
   "scripts": {
     "build": "node contracts/build.mjs && node src/build.mjs",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "lint": "eslint ."
   },
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@ethereumjs/block": "^10.2.0",
     "@ethereumjs/common": "^10.2.0",
     "@ethereumjs/evm": "^10.2.0",
@@ -16,7 +18,10 @@
     "@ethereumjs/util": "^10.2.0",
     "@ethereumjs/vm": "^10.2.0",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "solc": "^0.8.30",
     "viem": "^2.58.15"
-  }
+  },
+  "version": "0.1.0"
 }

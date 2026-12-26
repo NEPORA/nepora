@@ -22,3 +22,11 @@ function mark() {
 }
 addEventListener('scroll', mark, { passive: true });
 mark();
+
+/* Copy buttons */
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select it and copy'; }
+  setTimeout(() => { b.textContent = 'Copy address'; }, 2000);
+});

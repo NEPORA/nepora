@@ -54,13 +54,14 @@
       <p>Begin</p><ul><li><a href="#overview">What NEPORA is</a></li><li><a href="#start">Quick start</a></li><li><a href="#tested">What has been tested</a></li></ul>
       <p>Agents</p><ul><li><a href="#agents">The four agents</a></li><li><a href="#checks">The seven checks</a></li><li><a href="#rules">Your trading limits</a></li><li><a href="#model">Use an AI model</a></li><li><a href="#real">Trade with real money</a></li></ul>
       <p>Vault</p><ul><li><a href="#vault">Make a vault</a></li><li><a href="#move">Move money out</a></li><li><a href="#recover">Backups and recovery</a></li><li><a href="#wallets">Wallets and networks</a></li><li><a href="#contracts">Contracts</a></li></ul>
-      <p>Good to know</p><ul><li><a href="#quantum">Quantum computers</a></li><li><a href="#risks">What you can lose</a></li><li><a href="#fees">Costs</a></li><li><a href="#token">$NEPORA</a></li></ul>
+      <p>Good to know</p><ul><li><a href="#quantum">Quantum computers</a></li><li><a href="#risks">What you can lose</a></li><li><a href="#fees">Costs</a></li><li><a href="#token">$NEPORA</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#changelog">Changelog</a></li><li><a href="#contact">About and contact</a></li></ul>
       <p>Help</p><ul><li><a href="#help">When something goes wrong</a></li><li><a href="#links">Official links</a></li></ul>
     </div>
   </details>
   <main id="main">
     <h1>Docs</h1>
     <p class="intro">How to run the agents, make a vault, set your limits and get your money back out.</p>
+    <p class="updated">Last updated 26 December 2026. Version 0.1.0.</p>
     <section id="overview">
 <h2>What NEPORA is</h2>
 <p>NEPORA is two tools for Robinhood Chain that work together.</p>
@@ -73,7 +74,7 @@
 <h2>Quick start</h2>
 <p>To see the agents work with nothing to install, open <a href="./#agents">the live room</a> on the main page. It uses real launches, real prices and pretend money, and it stops when you leave.</p>
 <p>To run them yourself you do not need an account, a wallet or an API key.</p>
-<ol><li><a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">Download NEPORA</a> and unzip it.</li>
+<ol><li><a href="https://github.com/NEPORA/nepora/releases/latest/download/nepora.zip">Download NEPORA</a> and unzip it.</li>
 <li><b>Windows:</b> open the <code>app</code> folder and double-click <code>start.cmd</code>. If your computer has no recent <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>, it offers to download the official one into this folder, checks that the file is genuine, and installs nothing on your computer. The first start takes a few minutes. Windows may ask whether you trust the file. It is short, so you can open it in Notepad and read it first.</li>
 <li><b>Mac or Linux:</b> install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, open a terminal in the <code>app</code> folder and run:<pre><code>npm install
 npm start</code></pre></li>
@@ -196,7 +197,7 @@ npm start</code></pre>
 <ul><li><a href="https://github.com/NEPORA/nepora/blob/main/contracts/NeporaVault.sol" target="_blank" rel="noopener">NeporaVault</a> is the vault itself. Each person has their own.</li>
 <li><a href="https://github.com/NEPORA/nepora/blob/main/contracts/NeporaFactory.sol" target="_blank" rel="noopener">NeporaFactory</a> makes vaults from one official address. It has no owner and no power over them.</li></ul>
 <div class="scroll"><table><thead><tr><th>NeporaFactory on</th><th>Address</th></tr></thead><tbody>
-<tr><td>Robinhood Chain</td><td><a class="addr" href="https://robinhoodchain.blockscout.com/address/0xd16e34d515Dd57fBd83284d29bF42C745d0899C5" target="_blank" rel="noopener">0xd16e34d515Dd57fBd83284d29bF42C745d0899C5</a></td></tr>
+<tr><td>Robinhood Chain</td><td><a class="addr" href="https://robinhoodchain.blockscout.com/address/0xd16e34d515Dd57fBd83284d29bF42C745d0899C5" target="_blank" rel="noopener">0xd16e34d515Dd57fBd83284d29bF42C745d0899C5</a> <button class="copy" type="button" data-copy="0xd16e34d515Dd57fBd83284d29bF42C745d0899C5">Copy address</button></td></tr>
 </tbody></table></div>
 <p>The vault page makes every new vault through this factory. It is not a token, so do not send money to it.</p>
     </section>
@@ -238,6 +239,33 @@ npm start</code></pre>
 <details><summary>Port 4680 is already in use</summary><p>The app may already be open. To use another port, set <code>PORT</code> before you start it.</p></details>
 </div>
     </section>
+    <section id="roadmap">
+<h2>Roadmap</h2>
+<p>These have no dates, because a promised date would be a guess. Order can change.</p>
+<div class="scroll"><table><tbody>
+<tr><td>Done</td><td>Agents with pretend and real money, the vault and its factory on Robinhood Chain, and live agents on the main page</td></tr>
+<tr><td>Next</td><td>Our own web address and an official X account</td></tr>
+<tr><td>Later</td><td>A Windows app without a terminal window</td></tr>
+<tr><td>Later</td><td>A review of the vault by outside experts. Nobody is booked yet</td></tr>
+</tbody></table></div>
+    </section>
+    <section id="changelog">
+<h2>Changelog</h2>
+<h3>0.1.0, 26 December 2026</h3>
+<p>The first numbered version.</p>
+<ul><li>Four agents that find, check and trade new tokens, with pretend money or real money.</li>
+<li>A vault that needs your wallet and a one-time key, with recovery from paper.</li>
+<li>Live agents and a one-time key test on the main page.</li></ul>
+<p>Every version and its files are on <a href="https://github.com/NEPORA/nepora/releases" target="_blank" rel="noopener">GitHub</a>.</p>
+    </section>
+    <section id="contact">
+<h2>About and contact</h2>
+<p>NEPORA is an independent open source project, published by the <a href="https://github.com/NEPORA" target="_blank" rel="noopener">NEPORA</a> account on GitHub.</p>
+<ul><li><b>Questions and ideas:</b> <a href="https://github.com/NEPORA/nepora/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</li>
+<li><b>Bugs:</b> <a href="https://github.com/NEPORA/nepora/issues" target="_blank" rel="noopener">GitHub Issues</a>.</li>
+<li><b>Security problems:</b> <a href="https://github.com/NEPORA/nepora/security/advisories/new" target="_blank" rel="noopener">report them privately</a>, never in a public issue.</li></ul>
+<p>We never message you first and never ask for a key, passphrase or recovery phrase.</p>
+    </section>
     <section id="links">
 <h2>Official links</h2>
 <div class="scroll"><table><tbody>
@@ -253,13 +281,13 @@ npm start</code></pre>
   <div class="wrap foot">
     <div class="foot-row">
       <a class="brand" href="./" aria-label="NEPORA home"><img src="assets/logo.svg" width="25" height="28" alt=""><span>NEPORA</span></a>
-      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a></p>
+      <p class="foot-links"><a href="docs.html">Docs</a> <a href="vault.html">Vault</a> <a href="./#token">$NEPORA</a> <a href="docs.html#roadmap">Roadmap</a> <a href="docs.html#changelog">Changelog</a> <a href="docs.html#contact">Contact</a></p>
       <div class="social">
       <a href="docs.html#links" data-x aria-label="NEPORA on X" title="NEPORA on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
       <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     </div>
     </div>
-    <p>NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
+    <p>New tokens usually lose most of their value, and nobody outside NEPORA has reviewed the code. Use only what you can afford to lose. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
   </div>
 </footer>
 <script src="js/docs.js"></script>

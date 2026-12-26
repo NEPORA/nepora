@@ -36,3 +36,4 @@
   .toc a { padding-block: 10px; }
   .docs section { margin-top: 52px; }
 }
+.docs .updated { margin-top: 12px; font-size: .9375rem; color: var(--mute); }

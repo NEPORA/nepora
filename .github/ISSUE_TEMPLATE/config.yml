@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/NEPORA/nepora/security/advisories/new
+    about: Only the maintainers can read it.
+  - name: Ask a question or share an idea
+    url: https://github.com/NEPORA/nepora/discussions
+    about: For everything that is not a bug.

@@ -1,6 +1,18 @@
 # NEPORA
 
+[![Tests](https://github.com/NEPORA/nepora/actions/workflows/test.yml/badge.svg)](https://github.com/NEPORA/nepora/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/NEPORA/nepora?color=ff5c38)](https://github.com/NEPORA/nepora/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-ff5c38)](LICENSE)
+
+**Let your agents trade. Keep the rest behind the gate.**
+
 Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
+
+[Website](https://nepora-app.netlify.app) · [Docs](https://nepora-app.netlify.app/docs.html) · [Changelog](CHANGELOG.md) · [Report a security problem](SECURITY.md)
+
+![The agents app: Lookout finds launches and Warden refuses them, with pretend money](assets/shots/agents.gif)
+
+*The real app with real launches and pretend money, sped up.*
 
 - **The agents** (`app/`) run on your own computer. They follow new tokens from the Pons launchpad, run seven checks, and trade within your limits. They start with pretend money at real prices.
 - **The vault** (`contracts/NeporaVault.sol`, `vault.html`) holds the money the agents must not reach. Every move out needs your wallet and a one-time hash key made in your browser.
@@ -12,7 +24,7 @@ Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 
 The [website](https://nepora-app.netlify.app/#agents) runs the same agents in your browser with real launches and pretend money, so you can watch them first.
 
-On Windows, [download the zip](https://github.com/NEPORA/nepora/archive/refs/heads/main.zip), unzip it and double-click `app/start.cmd`. If you have no recent Node.js, it offers to download the official one into that folder. Anywhere else, install [Node.js](https://nodejs.org) 20.11 or newer and run:
+On Windows, [download the zip](https://github.com/NEPORA/nepora/releases/latest/download/nepora.zip), unzip it and double-click `app/start.cmd`. If you have no recent Node.js, it offers to download the official one into that folder. Anywhere else, install [Node.js](https://nodejs.org) 20.11 or newer and run:
 
 ```
 git clone https://github.com/NEPORA/nepora.git
@@ -57,6 +69,10 @@ Pick a capable model. In our test, a very small one (Qwen2.5 1.5B) answered in t
 
 ## The vault
 
+![The vault page after 0.08 ETH went out, with the gate shut again](assets/shots/vault.webp)
+
+*The real page with test money that never left our own computer.*
+
 You make your own vault from your own wallet, so nobody else has any power over it. It has no admin, pause, upgrade or fee.
 
 The page makes vaults through the official factory (`contracts/NeporaFactory.sol`) on Robinhood Chain: [`0xd16e34d515Dd57fBd83284d29bF42C745d0899C5`](https://robinhoodchain.blockscout.com/address/0xd16e34d515Dd57fBd83284d29bF42C745d0899C5). It is not a token, so do not send money to it. The factory has no owner and no power over the vaults, and `isVault(address)` tells whether it made one.
@@ -73,6 +89,8 @@ The app also serves the vault page at http://localhost:4680/vault.html, so you d
 
 ```
 npm install
+npm install --prefix app
+npm run lint
 npm run build
 npm test
 ```
@@ -80,5 +98,7 @@ npm test
 `src/live` is the website's version of the agents. It uses the app's own files from `app/src`, and `npm run build` bundles it into `js/live.js`.
 
 `npm test` reads the live network. The swap test buys and sells on a private copy of it and sends nothing.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send a change.
 
 MIT license.

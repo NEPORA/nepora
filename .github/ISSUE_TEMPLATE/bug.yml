@@ -1,0 +1,28 @@
+name: Something is broken
+description: Report a bug in the agents, the vault page or the website
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never post a private key, passphrase, recovery phrase or paper key. Report security problems [privately](https://github.com/NEPORA/nepora/security/advisories/new)."
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options: [Agents app, Vault page, Website, Contracts, Docs]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it?
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Your system
+      placeholder: "NEPORA 0.1.0, Windows 11, Node.js 22, Chrome"
