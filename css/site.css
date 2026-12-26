@@ -319,13 +319,6 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .tank-box { grid-row: 1 / 4; height: 150px; margin: 0; }
   .loss small { display: block; margin-top: 12px; }
 }
-/* Movement while scrolling. js/site.js adds these classes */
-.rise { opacity: 0; transform: translateY(36px); transition: opacity .8s ease var(--wait, 0ms), transform .8s cubic-bezier(.2, .8, .2, 1) var(--wait, 0ms); }
-.rise.in { opacity: 1; transform: none; }
-.word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .06em .18em 0; margin: 0 -.06em -.18em 0; }
-.word > span { display: inline-block; transform: translateY(120%); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
-.words.in .word > span { transform: none; }
-@media print { .rise, .word > span { opacity: 1 !important; transform: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
