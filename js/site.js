@@ -219,3 +219,45 @@ $('keyForm').addEventListener('submit', async (e) => {
 
 showRoom(false);
 showShare();
+
+/* Parts below the first screen rise into place as they scroll into view. Without this script nothing is hidden. */
+if (!calm.matches && 'IntersectionObserver' in window) {
+  const watch = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('in');
+      watch.unobserve(target);
+    }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  const below = (node) => node.getBoundingClientRect().top > innerHeight * 0.92;
+
+  // Titles come up word by word. The spaces stay, so they still read and copy normally.
+  for (const title of document.querySelectorAll('main h2')) {
+    if (!below(title)) continue;
+    const texts = [], walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    let n = 0;
+    for (const text of texts) {
+      text.replaceWith(...text.data.split(/(\s+)/).filter(Boolean).map((part) => {
+        if (!part.trim()) return part;
+        const mask = document.createElement('span'), word = document.createElement('span');
+        mask.className = 'word';
+        word.textContent = part;
+        word.style.transitionDelay = `${n++ * 60}ms`;
+        mask.append(word);
+        return mask;
+      }));
+    }
+    title.classList.add('words');
+    watch.observe(title);
+  }
+
+  const parts = '.chapter:not(.hero) .wrap > div, .head > p, .card, .crew li, .room, .steps li, .vault-link, .facts > div, .risk > *, .tank, .attack, .keycheck h2 + p, .keycheck form, .spec > div, .token img, .token .strong, .token .strong ~ *, .faq details, .close .hero-links, .foot-row, .foot-row ~ p';
+  for (const part of document.querySelectorAll(parts)) {
+    if (!below(part)) continue;
+    const row = [...part.parentElement.children].filter((x) => x.offsetTop === part.offsetTop);
+    part.style.setProperty('--wait', `${row.indexOf(part) * 90}ms`);
+    part.classList.add('rise');
+    watch.observe(part);
+  }
+}
