@@ -106,7 +106,9 @@ async function ready() {
 }
 async function wait(hash, text) {
   tell(text ?? 'Sent. Waiting for the network…');
-  const r = await node().waitForTransactionReceipt({ hash, timeout: 120_000 });
+  let swapped;
+  const r = await node().waitForTransactionReceipt({ hash, timeout: 120_000, onReplaced: (x) => { swapped = x.reason; } });
+  if (swapped && swapped !== 'repriced') throw new Error('Your wallet cancelled or replaced that transaction, so it did not happen.');
   if (r.status !== 'success') throw new Error('The network rejected the transaction. Nothing moved.');
   return r;
 }
@@ -121,6 +123,22 @@ async function readVault(address) {
   const [owner, oneTimeKey, nonce, paperNonce, paperKey, rec, balance] = await Promise.all([get('owner'), get('oneTimeKey'), get('nonce'), get('paperNonce'), get('paperKey'), get('recovery'), c.getBalance({ address })]);
   return { address, chainId, owner, oneTimeKey, nonce, paperNonce, paperKey, balance, recovery: { owner: rec[0], readyAt: Number(rec[1]), oneTimeKey: rec[2] } };
 }
+/** Before signing, every server that answers must agree on where the vault's keys are. */
+async function agreed(address) {
+  const v = await readVault(address);
+  if (!v) return v;
+  const answers = await Promise.allSettled(chain().rpcUrls.default.http.map((u) => {
+    const c = createPublicClient({ chain: chain(), transport: http(u, { timeout: 12_000 }) });
+    return Promise.all(['nonce', 'paperNonce', 'oneTimeKey', 'paperKey'].map((functionName) => c.readContract({ address, abi, functionName })));
+  }));
+  const mine = [v.nonce, v.paperNonce, v.oneTimeKey, v.paperKey].join();
+  if (answers.some((a) => a.status === 'fulfilled' && a.value.join() !== mine)) throw new Error('Two servers do not agree about this vault yet. Nothing was signed. Wait a minute, then try again.');
+  return v;
+}
+/** A signed message is spent once both its number and its key have changed on chain. */
+const forRecovery = (p) => p.fn === 'startRecovery';
+const spent = (p, v) => BigInt(p.nonce) !== (forRecovery(p) ? v.paperNonce : v.nonce) && (!p.key || p.key !== (forRecovery(p) ? v.paperKey : v.oneTimeKey));
+const saved = (list) => JSON.parse(JSON.stringify(list, (_, x) => (typeof x === 'bigint' ? x.toString() : x)));
 async function refresh(changed = false) {
   clearTimeout(timer);
   if (!ring || $('v-home').hidden) return;
@@ -154,26 +172,32 @@ function show() {
     $('recFinish').hidden = !open;
   }
   const p = ring.pending;
-  if (p && BigInt(p.nonce) !== v.nonce) { delete ring.pending; save(ring); }
+  if (p && spent(p, v)) { delete ring.pending; save(ring); }
   $('pendBox').hidden = !ring.pending;
   $('moveForm').hidden = !!ring.pending;
+  $('pendDrop').hidden = !!ring.pending && forRecovery(ring.pending); // the paper key must never sign a second message
   if (ring.pending) $('pendText').textContent = `You signed this but it has not gone through: ${ring.pending.text}`;
 }
 
 /* Two-key actions. The signature is saved before it leaves, so the same key never signs something else by accident. */
 async function act(fn, text, pass, build) {
   await ready();
-  vault = await readVault(ring.address);
+  vault = await agreed(ring.address);
   if (!vault) throw new Error('The vault is not on the network yet.');
   if (vault.owner !== account) throw new Error(`Switch your wallet to ${short(vault.owner)}, the vault’s everyday key.`);
-  if (ring.pending && BigInt(ring.pending.nonce) === vault.nonce) throw new Error('Finish the move you already signed first.');
+  const unfinished = () => {
+    ring = load().find((x) => x.id === ring.id) ?? ring; // another tab may have signed something
+    if (ring.pending && !spent(ring.pending, vault)) { show(); throw new Error('Finish the move you already signed first.'); }
+  };
+  unfinished();
   tell('Unlocking your one-time key…');
   const secret = await unlock(ring.box, pass);
   const index = findIndex(secret, vault.oneTimeKey, Number(vault.nonce));
   if (index < 0) throw new Error('This device’s one-time key does not match the vault. Use your newest backup file.');
   const next = publicKey(secret, index + 1);
   const { message, args } = build(next);
-  ring.pending = { nonce: String(vault.nonce), fn, text, args: JSON.parse(JSON.stringify([...args, next, sign(secret, index, message)], (_, x) => (typeof x === 'bigint' ? x.toString() : x))) };
+  unfinished(); // unlocking takes a moment, so look again right before signing
+  ring.pending = { nonce: String(vault.nonce), key: vault.oneTimeKey, fn, text, args: saved([...args, next, sign(secret, index, message)]) };
   save(ring);
   return sendPending();
 }
@@ -184,11 +208,12 @@ async function sendPending() {
   try {
     const hash = await wallet().writeContract({ address: ring.address, abi, functionName: p.fn, args: p.args });
     const r = await wait(hash);
+    if (!r.logs.some((l) => l.address.toLowerCase() === ring.address.toLowerCase())) throw new Error('The vault did not take part in that transaction. Send it again.');
     delete ring.pending;
     save(ring);
     await refresh(true);
     return r;
-  } catch (e) { show(); if (declined(e)) throw new Error('You declined it in your wallet. Send it again, or throw it away if it was a mistake.'); throw e; }
+  } catch (e) { show(); if (declined(e)) throw new Error(forRecovery(p) ? 'You declined it in your wallet. Press Send it again when you are ready.' : 'You declined it in your wallet. Send it again, or throw it away if it was a mistake.'); throw e; }
 }
 
 /* Making a vault */
@@ -297,12 +322,13 @@ function finishedMove(r) {
   const ok = !topic || BigInt('0x' + topic.data.slice(-64)) === 1n;
   tell(ok ? 'Done. The gate is shut again.' : 'The other address refused the money, so it stayed in the vault. The one-time key was still replaced.', !ok);
 }
-on('pendSend', 'click', async () => { const fn = ring.pending.fn; const r = await sendPending(); if (fn === 'move') finishedMove(r); else tell('Done.'); });
+on('pendSend', 'click', async () => { const fn = ring.pending.fn; const r = await sendPending(); if (fn === 'move') finishedMove(r); else tell(fn === 'startRecovery' ? STARTED : 'Done.'); });
 on('pendDrop', 'click', () => {
-  if (!confirm('Only throw this away if you declined it in your wallet. Signing twice with one key makes that key weaker. Throw it away?')) return;
+  if (!confirm('Throw this away only if it was a mistake, such as a wrong address. It is already signed, and your wallet’s server may have seen it. Signing something else with the same key makes that key weaker. Throw it away?')) return;
   delete ring.pending; save(ring); show(); tell('Thrown away.');
 });
 on('recStop', 'click', async () => {
+  if (ring.pending) throw new Error('Finish the move you already signed first.');
   const p = prompt('Passphrase for your one-time key:');
   if (!p) return;
   draft = { paper: newSecret(), address: ring.address };
@@ -334,15 +360,21 @@ on('openFile', 'change', async (e) => {
   open(known ?? r);
 });
 on('toRecover', 'click', () => view('recover'));
+const STARTED = 'The recovery has started. Come back after 30 days with this wallet to finish it. Download the new backup file now.';
+/** A recovery that this device signed before and that can still be sent. */
+const signedRecovery = (v) => load().find((r) => r.address === v.address && r.pending && forRecovery(r.pending) && !spent(r.pending, v));
+function resume(r) { open(r); tell('This device already signed a recovery for this vault. Press Send it again. Do not make a new one.'); }
 on('recoverForm', 'submit', async () => {
   const address = $('recAddr').value.trim();
   if (!isAddress(address)) throw new Error('That is not a valid vault address.');
   const paper = textToPaper($('recPaper').value);
   const p = pass('recPass1', 'recPass2');
   await ready();
-  const v = await readVault(getAddress(address));
+  const v = await agreed(getAddress(address));
   if (!v) throw new Error(`There is no vault at this address on ${chain().name}.`);
   if (v.recovery.readyAt) throw new Error('A recovery is already waiting for this vault.');
+  const earlier = signedRecovery(v);
+  if (earlier) return resume(earlier);
   const index = findIndex(paper, v.paperKey, 0);
   if (index < 0) throw new Error('This paper key does not belong to that vault.');
   const secret = newSecret();
@@ -350,16 +382,19 @@ on('recoverForm', 'submit', async () => {
   $('recPass1').value = $('recPass2').value = '';
   showPaper(async () => {
     await ready();
-    const now = await readVault(v.address);
+    const now = await agreed(v.address);
+    if (signedRecovery(now)) return resume(signedRecovery(now));
     const args = [account, publicKey(draft.secret, 0), publicKey(draft.paper, 0)];
     const next = { type: 'nepora-vault', id: crypto.randomUUID(), chainId, address: v.address, box: draft.box };
+    // Saved before it leaves this page, so the paper key signs one message only
+    next.pending = { nonce: String(now.paperNonce), key: now.paperKey, fn: 'startRecovery', text: `start a recovery to the wallet ${short(account)}`, args: saved([...args, sign(paper, index, messages.recover(now, ...args))]) };
     save(next);
-    tell('Confirm in your wallet to start the 30-day wait…');
-    try { await wait(await wallet().writeContract({ address: v.address, abi, functionName: 'startRecovery', args: [...args, sign(paper, index, messages.recover(now, ...args))] })); } catch (e) { if (declined(e)) forget(next.id); throw e; }
     $('recoverForm').reset();
     draft = undefined;
     open(next);
-    tell('The recovery has started. Come back after 30 days with this wallet to finish it. Download the new backup file now.');
+    vault = now; show();
+    await sendPending();
+    tell(STARTED);
   });
 });
 

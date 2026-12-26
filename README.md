@@ -12,7 +12,7 @@ Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 
 The [website](https://nepora-app.netlify.app/#agents) runs the same agents in your browser with real launches and pretend money, so you can watch them first.
 
-To run them yourself you need [Node.js](https://nodejs.org) 20.11 or newer. On Windows, [download the zip](https://github.com/NEPORA/nepora/archive/refs/heads/main.zip), unzip it and double-click `app/start.cmd`. Anywhere else:
+On Windows, [download the zip](https://github.com/NEPORA/nepora/archive/refs/heads/main.zip), unzip it and double-click `app/start.cmd`. If you have no recent Node.js, it offers to download the official one into that folder. Anywhere else, install [Node.js](https://nodejs.org) 20.11 or newer and run:
 
 ```
 git clone https://github.com/NEPORA/nepora.git

@@ -2,7 +2,7 @@
 import { getAddress, isAddress, formatEther, parseEther } from 'viem';
 import * as wallet from './wallet.js';
 import { opinion, runChecks } from './agents.js';
-import { describe, isRefusal, measure, newLaunches, node, quoteBuy, quoteSell, tokenAbi } from './chain.js';
+import { describe, isRefusal, measure, newLaunches, node, quoteBuy, quoteSell, safeHead, tokenAbi, voices } from './chain.js';
 import { DATA, model, readJson, settings, writeJson } from './settings.js';
 import { trader } from './trade.js';
 
@@ -28,11 +28,11 @@ function say(who, text, token) { room.push({ id: ++line, at: Date.now(), who, te
 const budget = () => (mode === 'paper' ? wei(settings.budget) : wei(settings.realCap));
 const size = () => budget() * BigInt(Math.round(settings.tradeShare * 100)) / 10_000n;
 const inUse = () => book().positions.reduce((a, p) => a + BigInt(p.cost), 0n);
-const desk = () => trader({ node, wallet: wallet.client() });
+const desk = () => trader({ node, wallet: wallet.client(), voices });
 
 /* Launches */
 async function look() {
-  const now = await node.getBlockNumber();
+  const now = await safeHead();
   const from = head ? head + 1n : now - BLOCKS_2H;
   if (from > now) return;
   const found = await newLaunches(from, now);
@@ -74,14 +74,15 @@ async function judge(t) {
     say('pilot', `Not both ${settings.sure}% sure about ${t.symbol}. No trade.`, t.token);
     return;
   }
-  await buy(t);
+  await buy(t, m);
 }
 
 /* Trades */
 function whyNot() {
+  if (paused) return 'buying is paused'; // it may have been paused while the agents were thinking
   const b = book();
   if (b.today.day !== day()) b.today = { day: day(), result: '0' };
-  if (-BigInt(b.today.result) >= budget() * BigInt(settings.dailyLoss) / 100n) return `today’s loss limit of ${settings.dailyLoss}% is reached`;
+  if (-BigInt(b.today.result) >= budget() * BigInt(Math.round(settings.dailyLoss * 100)) / 10_000n) return `today’s loss limit of ${settings.dailyLoss}% is reached`;
   if (b.trying) return 'an earlier purchase is still being confirmed';
   if (b.positions.length >= settings.maxOpen) return `${settings.maxOpen} trades are already open`;
   if (mode === 'paper' && BigInt(b.cash) < size() + gasPrice * 400_000n) return 'there is not enough pretend money left';
@@ -92,7 +93,7 @@ function whyNot() {
   }
   return '';
 }
-async function buy(t) {
+async function buy(t, m) {
   const no = whyNot();
   if (no) { t.verdict = 'Agreed, but not bought'; return say('pilot', `I would buy ${t.symbol}, but ${no}.`, t.token); }
   const cost = size(), b = book();
@@ -103,10 +104,11 @@ async function buy(t) {
     b.cash = (BigInt(b.cash) - spent).toString();
   } else {
     // Written down first: if the connection drops, the next round finds the tokens anyway
-    b.trying = { token: t.token, symbol: t.symbol, key: t.key, cost: cost.toString(), at: Date.now() };
+    const had = await held(t.token), checked = m.quoted * cost / m.size;
+    b.trying = { token: t.token, symbol: t.symbol, key: t.key, cost: cost.toString(), at: Date.now(), had: had.toString(), expect: checked.toString() };
     t.bought = true;
     keep();
-    ({ tokens: got, spent, hash } = await desk().buy(t.key, cost, settings.slippage));
+    ({ tokens: got, spent, hash } = await desk().buy(t.key, cost, settings.slippage, undefined, checked));
     delete b.trying;
   }
   t.bought = true;
@@ -119,13 +121,20 @@ const held = (token) => node.readContract({ address: token, abi: tokenAbi, funct
 async function settle() {
   const b = book(), x = b.trying;
   if (!x) return;
-  const tokens = await held(x.token);
-  if (tokens > 0n) {
-    b.positions.push({ ...x, tokens: tokens.toString(), value: x.cost });
+  // Only what arrived since the order counts, and a few units that a stranger sent are not a purchase
+  const tokens = await held(x.token) - BigInt(x.had ?? 0);
+  if (tokens > BigInt(x.expect ?? 0) / 2n) {
+    b.positions.push({ token: x.token, symbol: x.symbol, key: x.key, tokens: tokens.toString(), cost: x.cost, value: x.cost, at: x.at });
     say('pilot', `The purchase of ${x.symbol} did go through. I look after it from here.`, x.token);
   } else if (Date.now() - x.at < 180_000) return;
   delete b.trying;
   keep();
+}
+/** Whether two servers agree that this transaction went through. */
+async function landed(hash) {
+  let yes = 0;
+  for (const v of voices) { if (await v.getTransactionReceipt({ hash }).then((r) => r.status === 'success', () => false)) yes++; if (yes === 2) return true; }
+  return false;
 }
 async function sell(p, why) {
   const b = book();
@@ -136,18 +145,33 @@ async function sell(p, why) {
     got = out > cost ? out - cost : 0n;
     b.cash = (BigInt(b.cash) + got).toString();
   } else {
-    const left = await held(p.token);
-    if (left === 0n) { got = BigInt(p.value); why += ', in a sale that was confirmed late'; } // sold already, amount estimated
-    else ({ got, hash } = await desk().sell(p.key, left < BigInt(p.tokens) ? left : BigInt(p.tokens), settings.slippage));
+    if (p.sale && await landed(p.sale.hash)) { got = BigInt(p.sale.out); hash = p.sale.hash; why += ', in a sale that was confirmed late'; } // the amount is the quote
+    else {
+      if (p.sale && Date.now() - p.sale.at < 180_000) return; // still on its way. After this it can no longer go through
+      const left = await held(p.token);
+      if (left === 0n) {
+        // One server may be wrong. Give up only when the tokens stay away, and then count all of it as lost.
+        p.gone ??= Date.now();
+        if (Date.now() - p.gone < 600_000) { keep(); throw new Error('I cannot see the tokens in the wallet right now.'); }
+        got = 0n; why = 'the tokens are no longer in the wallet';
+      } else {
+        delete p.gone;
+        ({ got, hash } = await desk().sell(p.key, left < BigInt(p.tokens) ? left : BigInt(p.tokens), settings.slippage, undefined, (h, out) => { p.sale = { hash: h, out: out.toString(), at: Date.now() }; keep(); }));
+      }
+    }
   }
   const result = got - BigInt(p.cost);
   b.positions = b.positions.filter((x) => x !== p);
-  if (b.today.day !== day()) b.today = { day: day(), result: '0' };
-  b.today.result = (BigInt(b.today.result) + result).toString();
+  count(result);
   b.history.unshift({ symbol: p.symbol, token: p.token, cost: p.cost, got: got.toString(), at: Date.now(), why, hash });
   b.history = b.history.slice(0, 200);
   keep();
   say('pilot', `Sold ${p.symbol} because ${why}. ${result >= 0n ? 'Gained' : 'Lost'} ${eth(result < 0n ? -result : result)}.`, p.token);
+}
+function count(result) {
+  const b = book();
+  if (b.today.day !== day()) b.today = { day: day(), result: '0' };
+  b.today.result = (BigInt(b.today.result) + result).toString();
 }
 async function mind(p) {
   let value = 0n;
@@ -157,7 +181,16 @@ async function mind(p) {
   const why = now <= 1 - settings.stop / 100 ? `it fell ${Math.round((1 - now) * 100)}%` : now >= 1 + settings.profit / 100 ? `it rose ${Math.round((now - 1) * 100)}%` : Date.now() - p.at > settings.minutes * 60_000 ? 'its time was up' : p.exit;
   if (!why) return;
   if (value === 0n) { if (!p.stuck) say('pilot', `I cannot sell ${p.symbol}: nobody is left to buy it. I keep trying.`, p.token); p.stuck = true; return; }
-  await sell(p, why);
+  if (p.wait > Date.now()) return;
+  try { await sell(p, why); p.fails = 0; } catch (e) {
+    // Wait longer after each failure, and count the gas it cost as a loss
+    p.fails = (p.fails ?? 0) + 1;
+    p.wait = Date.now() + Math.min(300_000, 6_000 * 2 ** p.fails);
+    if (e.gas) count(-e.gas);
+    if (e.rejected) delete p.sale;
+    keep();
+    throw e;
+  }
 }
 
 /* One thing at a time, so two trades never race */
@@ -196,7 +229,7 @@ async function alone(fn) {
 
 export const actions = {
   pause({ on }) { paused = !!on; say('pilot', paused ? 'Buying is paused. I still look after open trades.' : 'Buying is on again.'); },
-  sellAll() { for (const p of book().positions) p.exit = 'you asked me to'; if (!paused) actions.pause({ on: true }); },
+  sellAll() { for (const p of book().positions) { p.exit = 'you asked me to'; delete p.wait; } if (!paused) actions.pause({ on: true }); },
   reset() { return alone(() => { if (mode !== 'paper') throw new Error('Only pretend money can be reset.'); books.paper = fresh(); keep(); say('pilot', `Starting again with ${settings.budget} ETH of pretend money.`); }); },
   makeWallet({ pass }) { wallet.create(pass); },
   unlock({ pass }) { wallet.unlock(pass); },

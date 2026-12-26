@@ -9,7 +9,8 @@ const rules = { budget: 1, tradeShare: 5, maxOpen: 3, stop: 25, profit: 60, minu
 function setup({ numbers = good, sure = 80, checks } = {}) {
   let clock = 1e12, sale = 1;
   const chain = {
-    node: { getBlockNumber: async () => 100_000n, getGasPrice: async () => 0n },
+    safeHead: async () => 100_000n,
+    node: { getGasPrice: async () => 0n },
     newLaunches: async (from) => (from < 60_000n ? [{ token: '0xA', deployer: '0xD', block: 50_000n }] : []),
     countBuys: async () => new Map([['0xA', 9]]),
     describe: async (l) => ({ ...l, symbol: 'TEST', key: {} }),

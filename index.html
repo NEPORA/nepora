@@ -118,9 +118,9 @@
         <img src="assets/art/agents.svg" alt="" width="420" height="300">
         <div>
           <h3>Run the agents</h3>
-          <p><a href="#agents">Try them on this page</a> first, with nothing to install. To keep them running with your own rules, install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, then <a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">download NEPORA</a> and unzip it.</p>
-          <p><b>On Windows,</b> open the <b>app</b> folder and double-click <b>start.cmd</b>.</p>
-          <p><b>On Mac or Linux,</b> open a terminal in the <b>app</b> folder and run:</p>
+          <p><a href="#agents">Try them on this page</a> first, with nothing to install. To keep them running with your own rules, <a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">download NEPORA</a> and unzip it.</p>
+          <p><b>On Windows,</b> open the <b>app</b> folder and double-click <b>start.cmd</b>. It sets up everything it needs inside that folder.</p>
+          <p><b>On Mac or Linux,</b> install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, open a terminal in the <b>app</b> folder and run:</p>
           <pre><code>npm install
 npm start</code></pre>
           <p>The agents open at <b>localhost:4680</b>.</p>
@@ -161,7 +161,7 @@ npm start</code></pre>
     <div class="refusals">
       <div>
         <h3>Refusing is most of the job</h3>
-        <p>Most new tokens find a few buyers, but their pool holds too little ETH to sell back into. The agents can go hours without a trade. That means the checks are working, not that the agents are broken.</p>
+        <p>Most new tokens have too little ETH in their pool to sell back into, and some never find a buyer. The agents can go hours without a trade. That means the checks are working, not that the agents are broken.</p>
       </div>
       <dl>
         <div><dt>Launched in two hours</dt><dd id="nLaunched">…</dd></div>

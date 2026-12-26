@@ -72,10 +72,10 @@
     <section id="start">
 <h2>Quick start</h2>
 <p>To see the agents work with nothing to install, open <a href="./#agents">the live room</a> on the main page. It uses real launches, real prices and pretend money, and it stops when you leave.</p>
-<p>To run them yourself, you need a computer with <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer. You do not need an account, a wallet or an API key to try the agents.</p>
+<p>To run them yourself you do not need an account, a wallet or an API key.</p>
 <ol><li><a href="https://github.com/NEPORA/nepora/archive/refs/heads/main.zip">Download NEPORA</a> and unzip it.</li>
-<li><b>Windows:</b> open the <code>app</code> folder and double-click <code>start.cmd</code>. The first start takes about a minute. Windows may ask whether you trust the file. It is short, so you can open it in Notepad and read it first.</li>
-<li><b>Mac or Linux:</b> open a terminal in the <code>app</code> folder and run:<pre><code>npm install
+<li><b>Windows:</b> open the <code>app</code> folder and double-click <code>start.cmd</code>. If your computer has no recent <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>, it offers to download the official one into this folder, checks that the file is genuine, and installs nothing on your computer. The first start takes a few minutes. Windows may ask whether you trust the file. It is short, so you can open it in Notepad and read it first.</li>
+<li><b>Mac or Linux:</b> install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20.11 or newer, open a terminal in the <code>app</code> folder and run:<pre><code>npm install
 npm start</code></pre></li>
 <li>Your browser opens <code>http://localhost:4680</code>. If it does not, open that address yourself.</li></ol>
 <p>If you use Git, you can clone it instead:</p>
@@ -91,10 +91,12 @@ npm start</code></pre>
 <tr><td>Vault and factory contracts</td><td>Automatic tests, including attempts with one key, a wrong key and a used signature</td></tr>
 <tr><td>Making, filling and emptying a vault</td><td>On a private copy of Robinhood Chain</td></tr>
 <tr><td>Finding and judging tokens</td><td>With real launches</td></tr>
+<tr><td>What happens when things go wrong</td><td>Wrong balances, failing sales, a moved price, a pause at the last moment and a declined recovery</td></tr>
 <tr><td>Buying and selling</td><td>With real tokens on a private copy of Robinhood Chain</td></tr>
 </tbody></table></div>
 <p>Not tested or not done yet:</p>
-<ul><li>No outside expert has reviewed the code.</li>
+<ul><li>No outside expert has reviewed the code. We went through it ourselves and fixed what we found, which is not the same thing.</li>
+<li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
 <li>The contract cannot be tested against a real quantum computer, because none is large enough.</li>
 <li>Nothing shows that the agents make a profit. Expect losses.</li></ul>
 <p>You can run the same tests yourself. The <a href="https://github.com/NEPORA/nepora#work-on-it" target="_blank" rel="noopener">README</a> shows how.</p>
@@ -107,7 +109,7 @@ npm start</code></pre>
 <tr><td>Warden</td><td>Looks for a reason to refuse and says how sure it is that a trade is safe enough.</td></tr>
 <tr><td>Pilot</td><td>Buys only when Sounder and Warden are both sure enough. Sells on a fall, a rise or a time limit.</td></tr>
 </tbody></table></div>
-<p>Almost every new token is refused, and hours can pass without a trade. That is normal. Most launches find a few buyers, but their pools hold too little ETH to sell back into. The <a href="./#agents">main page</a> shows today’s numbers.</p>
+<p>Almost every new token is refused, and hours can pass without a trade. That is normal. Most pools hold too little ETH to sell back into, and some tokens never find a buyer. The <a href="./#agents">main page</a> shows today’s numbers.</p>
     </section>
     <section id="checks">
 <h2>The seven checks</h2>
@@ -229,7 +231,7 @@ npm start</code></pre>
 <h2>When something goes wrong</h2>
 <div class="faq">
 <details><summary>npm is not recognized</summary><p>Node.js is not installed, or the terminal was open before you installed it. Install it, then open a new terminal.</p></details>
-<details><summary>start.cmd closes or shows an error</summary><p>Unzip the whole download first, because it cannot run from inside the zip file. Then check that Node.js is installed.</p></details>
+<details><summary>start.cmd closes or shows an error</summary><p>Unzip the whole download first, because it cannot run from inside the zip file. Then check your internet connection, because the first start downloads what it needs. To start over, delete the <code>.node</code> and <code>node_modules</code> folders inside <code>app</code>.</p></details>
 <details><summary>The agents buy nothing</summary><p>Usually no launch has passed the checks yet. Also look at whether buying is paused at the top of the app.</p></details>
 <details><summary>My wallet will not switch to Robinhood Chain</summary><p>Some wallets do not support it. Try another wallet from the list.</p></details>
 <details><summary>Not enough ETH</summary><p>Gas is paid in ETH on Robinhood Chain. ETH on another network does not count.</p></details>

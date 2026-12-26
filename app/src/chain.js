@@ -16,6 +16,10 @@ const extra = process.env.NEPORA_RPC;
 export const chain = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: READ } }, blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } } });
 export const transport = fallback((extra ? [extra, ...READ] : READ).map((u) => http(u, { timeout: 10_000, retryCount: 1 })));
 export const node = createPublicClient({ chain, transport, batch: { multicall: false } });
+/** Each server by itself, for real trades: one server alone must not decide the price. */
+export const voices = (extra ? [extra, ...READ] : READ).slice(0, 4).map((u) => createPublicClient({ chain, transport: http(u, { timeout: 6_000, retryCount: 0 }) }));
+/** A block that every server should know by now. */
+export const safeHead = async () => await node.getBlockNumber({ cacheTime: 0 }) - 20n;
 const logNodes = LOGS.map(([u, span]) => ({ span, client: createPublicClient({ chain, transport: http(u, { timeout: 12_000, retryCount: 1 }) }) }));
 
 /** Logs from any provider that answers, split into ranges it accepts. */
@@ -24,6 +28,8 @@ export async function logs(filter, from, to) {
   for (const { span, client } of logNodes) {
     if ((to - from) / span > 12n) continue;
     try {
+      // A server that is behind would leave out the newest logs without saying so
+      if (await client.getBlockNumber({ cacheTime: 0 }) < to) throw new Error('This provider is behind.');
       const out = [];
       for (let a = from; a <= to; a += span + 1n) out.push(...await client.getLogs({ ...filter, fromBlock: a, toBlock: a + span < to ? a + span : to }));
       return out;
@@ -84,7 +90,7 @@ const NOT_HOLDERS = new Set([A.poolManager, zeroAddress, '0x00000000000000000000
 
 /** Fresh numbers for one token. `t` keeps what was already counted. */
 export async function measure(t, size, launches) {
-  const head = await node.getBlockNumber();
+  const head = await safeHead();
   if (head > t.seen) {
     const [moves, swaps] = await Promise.all([logs({ address: t.token, event: TRANSFER }, t.seen + 1n, head), logs({ address: A.poolManager, event: SWAP, args: { id: t.id } }, t.seen + 1n, head)]);
     for (const { args: { from, to, value } } of moves) {
@@ -112,6 +118,7 @@ export async function measure(t, size, launches) {
   t.prices.push([Date.now(), price]);
   if (t.prices.length > 60) t.prices.shift();
   return {
+    quoted: tokens, size,
     fee: (hook[6] + hook[9]) / 100,
     roundTrip: Math.round((1 - Number(back) / Number(size)) * 1000) / 10,
     creator: share(t.balances.get(getAddress(t.deployer)) ?? 0n),

@@ -83,7 +83,7 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
     if (busy) return;
     busy = true;
     try {
-      const top = await chain.node.getBlockNumber();
+      const top = await chain.safeHead();
       gas = await chain.node.getGasPrice();
       if (!room.ready) {
         launches = await chain.newLaunches(top - BLOCKS_2H, top);

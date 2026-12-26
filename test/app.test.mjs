@@ -26,6 +26,7 @@ test('other websites cannot command the agents', async () => {
   assert.equal((await post('pause', { on: true }, { 'x-nepora': '' })).status, 403);
   const rebound = await new Promise((r) => http.get({ port: PORT, host: '127.0.0.1', path: '/api/state', headers: { host: 'evil.example' } }, (x) => r(x.statusCode)));
   assert.equal(rebound, 403);
+  for (const p of ['//', '//evil.example:99999', '/%']) assert.ok([400, 404].includes((await fetch(url + p)).status)); // odd addresses must not stop the app
   for (const p of ['/data/wallet.json', '/../package.json', '/%2e%2e/app/start.js', '/src/wallet.js']) assert.equal((await fetch(url + p)).status, 404);
 });
 test('real money needs a wallet, a passphrase and a yes', async () => {

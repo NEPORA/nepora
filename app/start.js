@@ -16,7 +16,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 const json = (res, code, body) => res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
+  // One bad request must never stop the agents while trades are open
+  answer(req, res).catch(() => { if (!res.headersSent) res.writeHead(400); res.end(); });
+});
+async function answer(req, res) {
   // Only this computer's own page may talk to the agents, not another website open in the same browser
   if (!HOSTS.has(req.headers.host)) return res.writeHead(403).end();
   res.setHeader('X-Frame-Options', 'DENY');
@@ -42,7 +46,7 @@ const server = http.createServer(async (req, res) => {
     else return res.writeHead(404).end();
     json(res, 200, state());
   } catch (e) { json(res, 400, { error: String(e.shortMessage ?? e.message).split('\n')[0] }); }
-});
+}
 /** start.cmd sets NEPORA_OPEN, so a double-click ends with the page on screen. */
 const show = () => { if (process.env.NEPORA_OPEN && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}`], { stdio: 'ignore', windowsHide: true }).unref(); };
 server.on('error', (e) => { if (e.code === 'EADDRINUSE') show(); console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Are the agents already running? Open http://localhost:${PORT}` : e.message); process.exit(1); });
