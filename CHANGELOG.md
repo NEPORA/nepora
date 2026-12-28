@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 - 2026-12-28
+
+### Fixed
+
+- Leaving a vault, or opening another one, while a move was still being signed could show a confusing error or record the move under the wrong vault. Adding ETH could also go to the other vault. Every step now stays with the vault it started from, and its messages name that vault.
+- The vault page no longer says that a vault is not on the network while it is still loading.
+- Vault messages are easier to see on a phone.
+
+### Added
+
+- A step-by-step guide with photos.
+
 ## 0.1.1 - 2026-12-28
 
 ### Fixed
