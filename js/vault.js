@@ -23025,6 +23025,7 @@ ${prettyStateOverride(stateOverride)}`;
     }
     if (ring?.id === id && turn === reads) timer = setTimeout(refresh, next);
   }
+  var NOT_YET = "The vault is not on the network yet. This page keeps looking.";
   function show() {
     const v = vault;
     $("vAddr").textContent = ring.address;
@@ -23032,9 +23033,10 @@ ${prettyStateOverride(stateOverride)}`;
     $("vNet").textContent = chain().name;
     $("vBal").textContent = stale ? "Updating\u2026" : v ? amount(v.balance) : "\u2026";
     if (!v) {
-      tell("The vault is not on the network yet. This page keeps looking.");
+      if (v === null) tell(NOT_YET);
       return;
     }
+    if ($("status").textContent === NOT_YET) tell("");
     const wrong = account && v.owner !== account;
     $("ownerNote").textContent = wrong ? `Your wallet is on ${short(account)}. This vault belongs to ${short(v.owner)}. Switch wallets to move money out.` : `Everyday key: ${short(v.owner)}. Moves made so far: ${v.nonce}.`;
     $("ownerNote").classList.toggle("bad", !!wrong);

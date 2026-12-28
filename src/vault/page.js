@@ -154,13 +154,15 @@ async function refresh(changed = false) {
   } catch (e) { next = 4000; if (!stale) tell('Could not read the vault just now. Trying again.', true); }
   if (ring?.id === id && turn === reads) timer = setTimeout(refresh, next);
 }
+const NOT_YET = 'The vault is not on the network yet. This page keeps looking.';
 function show() {
   const v = vault;
   $('vAddr').textContent = ring.address;
   $('vLink').href = `${chain().blockExplorers.default.url}/address/${ring.address}`;
   $('vNet').textContent = chain().name;
   $('vBal').textContent = stale ? 'Updating…' : v ? amount(v.balance) : '…';
-  if (!v) { tell('The vault is not on the network yet. This page keeps looking.'); return; }
+  if (!v) { if (v === null) tell(NOT_YET); return; } // undefined means that the first read has not finished
+  if ($('status').textContent === NOT_YET) tell('');
   const wrong = account && v.owner !== account;
   $('ownerNote').textContent = wrong ? `Your wallet is on ${short(account)}. This vault belongs to ${short(v.owner)}. Switch wallets to move money out.` : `Everyday key: ${short(v.owner)}. Moves made so far: ${v.nonce}.`;
   $('ownerNote').classList.toggle('bad', !!wrong);
