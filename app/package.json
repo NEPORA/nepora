@@ -6,6 +6,6 @@
   "private": true,
   "license": "MIT",
   "engines": { "node": ">=20.11" },
-  "scripts": { "start": "node start.js" },
+  "scripts": { "prestart": "node check.cjs", "start": "node start.js" },
   "dependencies": { "viem": "2.58.15" }
 }

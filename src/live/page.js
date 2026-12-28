@@ -17,6 +17,7 @@ const { room } = live;
 function draw() {
   $('liveText').textContent = room.problem && !room.ready ? 'Robinhood Chain did not answer. Trying again soon.'
     : !room.ready ? 'Reading Robinhood Chain…'
+    : room.problem ? 'Robinhood Chain did not answer just now. These are the last numbers. Trying again soon.'
     : `Real launches, read by your browser. Pretend money: ${(Number(room.cash) / 1e18).toFixed(3)} ETH.`;
   if (room.ready) {
     $('nLaunched').textContent = room.launched;

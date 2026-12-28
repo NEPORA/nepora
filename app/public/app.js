@@ -47,7 +47,7 @@ function show() {
   $('wOpen').hidden = !w.unlocked; $('realForm').hidden = s.mode === 'real'; $('paperGo').hidden = s.mode !== 'real';
 }
 async function poll() {
-  try { const r = await fetch('/api/state'); s = await r.json(); show(); } catch { $('problem').hidden = false; $('problem').textContent = 'The agents are not running. Start them again with npm start.'; }
+  try { const r = await fetch('/api/state'); s = await r.json(); show(); } catch { $('problem').hidden = false; $('problem').textContent = 'The agents are not running. Start them again with start.cmd or npm start.'; }
   setTimeout(poll, 2000);
 }
 function on(id, event, fn) {
