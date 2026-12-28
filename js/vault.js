@@ -20452,7 +20452,7 @@ ${prettyStateOverride(stateOverride)}`;
     let receipt;
     let replacementResponse;
     let retrying = false;
-    let latest;
+    let latest2;
     let _unobserve;
     let _unwatch;
     let timedOut2 = false;
@@ -20462,7 +20462,7 @@ ${prettyStateOverride(stateOverride)}`;
       _unobserve?.();
       if (!listenersCache.get(observerId)?.current.length) {
         _unwatch?.();
-        latest = void 0;
+        latest2 = void 0;
       }
       reject(new WaitForTransactionReceiptTimeoutError({ hash: hash3 }));
     }, timeout) : void 0;
@@ -20487,7 +20487,7 @@ ${prettyStateOverride(stateOverride)}`;
         return;
       const handleBlock = async (blockNumber_) => {
         const done = (fn) => {
-          latest = void 0;
+          latest2 = void 0;
           clearTimeout(timer2);
           _unwatch?.();
           fn();
@@ -20649,10 +20649,10 @@ ${prettyStateOverride(stateOverride)}`;
             _unwatch?.();
             return;
           }
-          latest = blockNumber;
-          while (latest !== void 0 && !retrying) {
-            const next = latest;
-            latest = void 0;
+          latest2 = blockNumber;
+          while (latest2 !== void 0 && !retrying) {
+            const next = latest2;
+            latest2 = void 0;
             await handleBlock(next);
           }
         }
@@ -22971,8 +22971,8 @@ ${prettyStateOverride(stateOverride)}`;
     if (!account) await connect();
     await useChain();
   }
-  async function wait2(hash3, text) {
-    tell(text ?? "Sent. Waiting for the network\u2026");
+  async function wait2(hash3, text, say = tell) {
+    say(text ?? "Sent. Waiting for the network\u2026");
     let swapped;
     const r = await node().waitForTransactionReceipt({ hash: hash3, timeout: 12e4, onReplaced: (x) => {
       swapped = x.reason;
@@ -23055,44 +23055,68 @@ ${prettyStateOverride(stateOverride)}`;
     $("pendDrop").hidden = !!ring.pending && forRecovery(ring.pending);
     if (ring.pending) $("pendText").textContent = `You signed this but it has not gone through: ${ring.pending.text}`;
   }
-  async function act(fn, text, pass2, build) {
+  var onScreen = (r) => ring?.id === r.id && !$("v-home").hidden;
+  var about = (r) => (text, bad) => tell(onScreen(r) ? text : `Vault ${short(r.address)}: ${text}`, bad);
+  var latest = (r) => load().find((x) => x.id === r.id);
+  function keep(r) {
+    save(r);
+    if (ring?.id === r.id) ring = r;
+  }
+  async function forVault(fn) {
+    const r = ring;
+    try {
+      return await fn(r, about(r));
+    } catch (e) {
+      throw onScreen(r) ? e : new Error(`Vault ${short(r.address)}: ${plain(e)}`);
+    }
+  }
+  async function act(r, fn, text, pass2, build) {
     await ready();
-    vault = await agreed(ring.address);
-    if (!vault) throw new Error("The vault is not on the network yet.");
-    if (vault.owner !== account) throw new Error(`Switch your wallet to ${short(vault.owner)}, the vault\u2019s everyday key.`);
-    const unfinished = () => {
-      ring = load().find((x) => x.id === ring.id) ?? ring;
-      if (ring.pending && !spent(ring.pending, vault)) {
-        show();
+    const v = await agreed(r.address);
+    if (!v) throw new Error("The vault is not on the network yet.");
+    if (v.owner !== account) throw new Error(`Switch your wallet to ${short(v.owner)}, the vault\u2019s everyday key.`);
+    const current = () => {
+      const now2 = latest(r);
+      if (!now2) throw new Error("This vault was removed from this device. Nothing was sent.");
+      if (now2.pending && !spent(now2.pending, v)) {
+        if (onScreen(r)) {
+          ring = now2;
+          vault = v;
+          show();
+        }
         throw new Error("Finish the move you already signed first.");
       }
+      return now2;
     };
-    unfinished();
-    tell("Unlocking your one-time key\u2026");
-    const secret = await unlock(ring.box, pass2);
-    const index2 = findIndex(secret, vault.oneTimeKey, Number(vault.nonce));
+    const { box } = current();
+    about(r)("Unlocking your one-time key\u2026");
+    const secret = await unlock(box, pass2);
+    const index2 = findIndex(secret, v.oneTimeKey, Number(v.nonce));
     if (index2 < 0) throw new Error("This device\u2019s one-time key does not match the vault. Use your newest backup file.");
     const next = publicKey(secret, index2 + 1);
-    const { message, args } = build(next);
-    unfinished();
-    ring.pending = { nonce: String(vault.nonce), key: vault.oneTimeKey, fn, text, args: saved([...args, next, sign(secret, index2, message)]) };
-    save(ring);
-    return sendPending();
+    const { message, args } = build(next, v);
+    const now = current();
+    now.pending = { nonce: String(v.nonce), key: v.oneTimeKey, fn, text, args: saved([...args, next, sign(secret, index2, message)]) };
+    keep(now);
+    return sendPending(now);
   }
-  async function sendPending() {
+  async function sendPending(r) {
+    const p = r.pending, say = about(r);
     await ready();
-    const p = ring.pending;
-    tell("Confirm in your wallet\u2026");
+    say("Confirm in your wallet\u2026");
     try {
-      const hash3 = await wallet().writeContract({ address: ring.address, abi, functionName: p.fn, args: p.args });
-      const r = await wait2(hash3);
-      if (!r.logs.some((l) => l.address.toLowerCase() === ring.address.toLowerCase())) throw new Error("The vault did not take part in that transaction. Send it again.");
-      delete ring.pending;
-      save(ring);
-      await refresh(true);
-      return r;
+      const hash3 = await wallet().writeContract({ address: r.address, abi, functionName: p.fn, args: p.args });
+      const receipt = await wait2(hash3, void 0, say);
+      if (!receipt.logs.some((l) => l.address.toLowerCase() === r.address.toLowerCase())) throw new Error("The vault did not take part in that transaction. Send it again.");
+      const now = latest(r);
+      if (now && JSON.stringify(now.pending) === JSON.stringify(p)) {
+        delete now.pending;
+        keep(now);
+      }
+      if (onScreen(r)) await refresh(true);
+      return receipt;
     } catch (e) {
-      show();
+      if (onScreen(r)) show();
       if (declined(e)) throw new Error(forRecovery(p) ? "You declined it in your wallet. Press Send it again when you are ready." : "You declined it in your wallet. Send it again, or throw it away if it was a mistake.");
       throw e;
     }
@@ -23137,11 +23161,12 @@ ${prettyStateOverride(stateOverride)}`;
     await draft.then();
   });
   async function deploy() {
+    const made = draft;
     await ready();
     const from15 = account;
-    const factory = factories[chainId], keys = [publicKey(draft.secret, 0), publicKey(draft.paper, 0)];
+    const factory = factories[chainId], keys = [publicKey(made.secret, 0), publicKey(made.paper, 0)];
     const address = factory ? getContractAddress2({ opcode: "CREATE2", from: factory, salt: `0x${"0".repeat(64)}`, bytecode: encodeDeployData({ abi, bytecode, args: [from15, ...keys] }) }) : getContractAddress2({ from: from15, nonce: BigInt(await node().getTransactionCount({ address: from15, blockTag: "pending" })) });
-    const next = { type: "nepora-vault", id: crypto.randomUUID(), chainId, address, box: draft.box };
+    const next = { type: "nepora-vault", id: crypto.randomUUID(), chainId, address, box: made.box };
     save(next);
     tell("Confirm in your wallet to put the vault on the network\u2026");
     let hash3;
@@ -23154,9 +23179,11 @@ ${prettyStateOverride(stateOverride)}`;
     const r = await wait2(hash3, "Building your vault\u2026");
     if (!factory) next.address = getAddress(r.contractAddress);
     save(next);
-    draft = void 0;
-    open(next);
-    tell("Your vault is ready. Download the backup file and write the vault\u2019s address next to your paper key before you add money.");
+    if (draft === made) {
+      draft = void 0;
+      open(next);
+    } else if (!ring) showNet();
+    about(next)("Your vault is ready. Download the backup file and write the vault\u2019s address next to your paper key before you add money.");
   }
   function open(r) {
     ring = r;
@@ -23178,51 +23205,53 @@ ${prettyStateOverride(stateOverride)}`;
     await navigator.clipboard.writeText(ring.address);
     tell("Address copied.");
   });
-  on("addForm", "submit", async () => {
+  on("addForm", "submit", () => forVault(async (r, say) => {
     const value = parseEther($("addAmt").value.trim().replace(",", "."));
     if (value <= 0n) throw new Error("Enter an amount above zero.");
     await ready();
-    if (!await readVault(ring.address)) throw new Error("The vault is not on the network yet. Wait before adding money.");
-    tell("Confirm in your wallet\u2026");
-    await wait2(await wallet().sendTransaction({ to: ring.address, value }));
-    $("addAmt").value = "";
-    await refresh(true);
-    tell("Money added.");
-  });
-  on("moveForm", "submit", async () => {
+    if (!await readVault(r.address)) throw new Error("The vault is not on the network yet. Wait before adding money.");
+    say("Confirm in your wallet\u2026");
+    await wait2(await wallet().sendTransaction({ to: r.address, value }), void 0, say);
+    if (onScreen(r)) {
+      $("addAmt").value = "";
+      await refresh(true);
+    }
+    say("Money added.");
+  }));
+  on("moveForm", "submit", () => forVault(async (r) => {
+    const phrase = $("movePass").value;
     const to = $("moveTo").value.trim(), token = $("moveToken").value.trim() || zeroAddress;
     if (!isAddress(to)) throw new Error("That is not a valid address to send to.");
     if (!isAddress(token)) throw new Error("That is not a valid token address.");
-    if (getAddress(to) === getAddress(ring.address) || to === zeroAddress) throw new Error("Choose an address outside the vault.");
+    if (getAddress(to) === getAddress(r.address) || to === zeroAddress) throw new Error("Choose an address outside the vault.");
     const typed = $("moveAmt").value.trim().replace(",", ".");
     let units, label;
     if (token === zeroAddress) {
       units = parseEther(typed);
       label = `${typed} ETH`;
-      if (units > await node().getBalance({ address: ring.address })) throw new Error("The vault does not hold that much.");
+      if (units > await node().getBalance({ address: r.address })) throw new Error("The vault does not hold that much.");
     } else {
       const get = (functionName, args) => node().readContract({ address: token, abi: erc20, functionName, args });
-      const [d, s, b] = await Promise.all([get("decimals"), get("symbol"), get("balanceOf", [ring.address])]);
+      const [d, s, b] = await Promise.all([get("decimals"), get("symbol"), get("balanceOf", [r.address])]);
       units = parseUnits(typed, d);
       label = `${typed} ${s.slice(0, 20)} (${short(token)})`;
       if (units > b) throw new Error(`The vault holds ${formatUnits(b, d)} of that token.`);
     }
     if (units <= 0n) throw new Error("Enter an amount above zero.");
-    const r = await act("move", `${label} to ${getAddress(to)}`, $("movePass").value, (next) => ({ message: messages.move(vault, token, to, units, next), args: [token, to, units] }));
-    finishedMove(r);
-  });
-  function finishedMove(r) {
-    $("moveForm").reset();
-    const topic = r.logs.find((l) => l.address.toLowerCase() === ring.address.toLowerCase());
+    finishedMove(r, await act(r, "move", `${label} to ${getAddress(to)}`, phrase, (next, v) => ({ message: messages.move(v, token, to, units, next), args: [token, to, units] })));
+  }));
+  function finishedMove(r, receipt) {
+    if (onScreen(r)) $("moveForm").reset();
+    const topic = receipt.logs.find((l) => l.address.toLowerCase() === r.address.toLowerCase());
     const ok = !topic || BigInt("0x" + topic.data.slice(-64)) === 1n;
-    tell(ok ? "Done. The gate is shut again." : "The other address refused the money, so it stayed in the vault. The one-time key was still replaced.", !ok);
+    about(r)(ok ? "Done. The gate is shut again." : "The other address refused the money, so it stayed in the vault. The one-time key was still replaced.", !ok);
   }
-  on("pendSend", "click", async () => {
-    const fn = ring.pending.fn;
-    const r = await sendPending();
-    if (fn === "move") finishedMove(r);
-    else tell(fn === "startRecovery" ? STARTED : "Done.");
-  });
+  on("pendSend", "click", () => forVault(async (r, say) => {
+    const { fn } = r.pending;
+    const receipt = await sendPending(r);
+    if (fn === "move") finishedMove(r, receipt);
+    else say(fn === "startRecovery" ? STARTED : "Done.");
+  }));
   on("pendDrop", "click", () => {
     if (!confirm("Throw this away only if it was a mistake, such as a wrong address. It is already signed, and your wallet\u2019s server may have seen it. Signing something else with the same key makes that key weaker. Throw it away?")) return;
     delete ring.pending;
@@ -23234,22 +23263,22 @@ ${prettyStateOverride(stateOverride)}`;
     if (ring.pending) throw new Error("Finish the move you already signed first.");
     const p = prompt("Passphrase for your one-time key:");
     if (!p) return;
-    draft = { paper: newSecret(), address: ring.address };
-    showPaper(async () => {
-      const paper = publicKey(draft.paper, 0);
+    const made = draft = { paper: newSecret(), address: ring.address };
+    showPaper(() => forVault(async (r, say) => {
+      const paper = publicKey(made.paper, 0);
       view("home");
-      await act("cancelRecovery", "stop the recovery", p, (next) => ({ message: messages.cancel(vault, paper, next), args: [paper] }));
-      draft = void 0;
-      tell("The recovery is stopped. Your new paper key replaces the old one.");
-    });
+      await act(r, "cancelRecovery", "stop the recovery", p, (next, v) => ({ message: messages.cancel(v, paper, next), args: [paper] }));
+      if (draft === made) draft = void 0;
+      say("The recovery is stopped. Your new paper key replaces the old one.");
+    }));
   });
-  on("recFinish", "click", async () => {
+  on("recFinish", "click", () => forVault(async (r, say) => {
     await ready();
-    tell("Confirm in your wallet\u2026");
-    await wait2(await wallet().writeContract({ address: ring.address, abi, functionName: "finishRecovery" }));
-    await refresh(true);
-    tell("Recovery finished. The new keys are in charge.");
-  });
+    say("Confirm in your wallet\u2026");
+    await wait2(await wallet().writeContract({ address: r.address, abi, functionName: "finishRecovery" }), void 0, say);
+    if (onScreen(r)) await refresh(true);
+    say("Recovery finished. The new keys are in charge.");
+  }));
   on("forget", "click", () => {
     if (!confirm("Remove this vault from this device? You need the backup file and its passphrase to use it again here.")) return;
     forget(ring.id);
@@ -23289,14 +23318,15 @@ ${prettyStateOverride(stateOverride)}`;
     const index2 = findIndex(paper, v.paperKey, 0);
     if (index2 < 0) throw new Error("This paper key does not belong to that vault.");
     const secret = newSecret();
-    draft = { secret, paper: newSecret(), box: await lock(secret, p), address: v.address };
+    const made = { secret, paper: newSecret(), box: await lock(secret, p), address: v.address };
+    draft = made;
     $("recPass1").value = $("recPass2").value = "";
     showPaper(async () => {
       await ready();
       const now = await agreed(v.address);
       if (signedRecovery(now)) return resume(signedRecovery(now));
-      const args = [account, publicKey(draft.secret, 0), publicKey(draft.paper, 0)];
-      const next = { type: "nepora-vault", id: crypto.randomUUID(), chainId, address: v.address, box: draft.box };
+      const args = [account, publicKey(made.secret, 0), publicKey(made.paper, 0)];
+      const next = { type: "nepora-vault", id: crypto.randomUUID(), chainId, address: v.address, box: made.box };
       next.pending = { nonce: String(now.paperNonce), key: now.paperKey, fn: "startRecovery", text: `start a recovery to the wallet ${short(account)}`, args: saved([...args, sign(paper, index2, messages.recover(now, ...args))]) };
       save(next);
       $("recoverForm").reset();
@@ -23304,8 +23334,8 @@ ${prettyStateOverride(stateOverride)}`;
       open(next);
       vault = now;
       show();
-      await sendPending();
-      tell(STARTED);
+      await sendPending(next);
+      about(next)(STARTED);
     });
   });
   function showNet() {
