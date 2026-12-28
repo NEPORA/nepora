@@ -110,7 +110,9 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
         for (let i = 0; i < list.length; i += 3) keep(await Promise.allSettled(list.slice(i, i + 3).map(show)));
         if (failed && !room.looked) { room.ready = false; throw failed; }
       } else {
-        const found = top > head ? await chain.newLaunches(head + 1n, top) : [];
+        // A tab that slept for hours continues from the last two hours, because no server reads a longer gap
+        const oldest = top - BLOCKS_2H, from = head >= oldest ? head + 1n : oldest;
+        const found = top >= from ? await chain.newLaunches(from, top) : [];
         head = top;
         launches.push(...found);
         room.launched += found.length;
@@ -119,7 +121,7 @@ export function makeRoom({ chain, agents, settings, changed = () => {}, now = Da
         waiting = waiting.filter((w) => !ripe.includes(w));
         for (const { l } of ripe.slice(-2)) await add(l);
         for (const x of room.trades.filter((y) => !y.why)) { await mind(x); await decide(x.t); }
-        if (selected && !room.trades.some((x) => x.t === selected)) await look(selected);
+        if (selected && !(selected.seen < oldest) && !room.trades.some((x) => x.t === selected)) await look(selected);
       }
       room.waiting = waiting.length;
       room.problem = '';

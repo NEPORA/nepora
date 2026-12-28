@@ -15,10 +15,10 @@ if (name === 'dust') book({ trying: { token, symbol: 'X', key: {}, cost: String(
 if (name === 'fraction') fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ dailyLoss: 7.5 }));
 const fakes = {
   './chain.js': `const F = globalThis.F, E = 10n ** 18n; let launched = false;
-    export const tokenAbi = [], isRefusal = () => false, safeHead = async () => 100000n;
+    export const tokenAbi = [], isRefusal = () => false, safeHead = async () => F.head ?? 100000n;
     export const node = { getGasPrice: async () => 1n, getBalance: async () => E, readContract: async () => F.held };
     export const voices = [1, 2, 3].map(() => ({ getTransactionReceipt: async () => { if (F.receipts === 'none') throw new Error('unknown'); return { status: F.receipts }; } }));
-    export const newLaunches = async () => (launched || !F.launch ? [] : (launched = true, [{ token: '${token}', deployer: '${token}', block: 99999n }]));
+    export const newLaunches = async (from, to) => { if (to - from > 108000n) throw new Error('No provider could read that many blocks.'); return F.after && to > 100000n ? [{ token: '${token}', deployer: '${token}', block: to }] : (launched || !F.launch ? [] : (launched = true, [{ token: '${token}', deployer: '${token}', block: 99999n }])); };
     export const describe = async (l) => ({ ...l, key: {}, symbol: 'X', at: Date.now() - 200000 });
     export const measure = async (t, size) => ({ quoted: 1000n, size });
     export const quoteBuy = async () => 1000n, quoteSell = async () => E / 1000n;`,
@@ -51,8 +51,9 @@ if (name === 'pause') {
 }
 await wait(250);
 if (name === 'gone') { out.before = { open: state().positions.length, history: state().history.length }; F.clock = 11 * 60_000; await wait(250); F.clock = 22 * 60_000; await wait(250); }
+if (name === 'slept') { out.before = state().problem; F.after = true; F.head = 500_000n; await wait(250); }
 if (name === 'dust') { F.clock = 200_000; await wait(150); }
 const s = state(), file = path.join(dir, s.mode + '.json');
 const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { today: { result: '0' } }; // no file means no trade
-fs.writeFileSync(path.join(dir, 'out.json'), JSON.stringify({ ...out, open: s.positions.length, history: s.history, today: s.money.today, result: kept.today.result, trying: !!kept.trying, buys: F.buys, sells: F.sells, verdicts: s.tokens.map((t) => t.verdict) }, (_, x) => (typeof x === 'bigint' ? String(x) : x)));
+fs.writeFileSync(path.join(dir, 'out.json'), JSON.stringify({ ...out, open: s.positions.length, history: s.history, problem: s.problem, today: s.money.today, result: kept.today.result, trying: !!kept.trying, buys: F.buys, sells: F.sells, verdicts: s.tokens.map((t) => t.verdict) }, (_, x) => (typeof x === 'bigint' ? String(x) : x)));
 process.exit(0);

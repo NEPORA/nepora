@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-28
+
+### Fixed
+
+- The agents stopped finding new tokens after the computer slept or was offline for several hours. They now continue by themselves with the launches of the last two hours. The live agents on the website had the same problem.
+
 ## 0.1.0 - 2026-12-26
 
 The first numbered version.

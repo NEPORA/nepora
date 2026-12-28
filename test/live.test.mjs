@@ -82,3 +82,20 @@ test('a server that is down is reported and tried again', async () => {
   assert.equal(x.room.problem, '');
   assert.equal(x.room.tokens.length, 1);
 });
+test('a tab that slept for many hours continues with new launches', async () => {
+  const x = setup({ sure: 59 });
+  await x.round();
+  const [old] = x.room.tokens;
+  old.seen = 100_000n;
+  const limit = (from, to) => { if (to - from > 108_000n) throw new Error('No provider could read that many blocks.'); };
+  x.chain.safeHead = async () => 500_000n;
+  x.chain.newLaunches = async (from, to) => { limit(from, to); return from < 499_000n ? [{ token: '0xB', deployer: '0xD', block: 499_000n }] : []; };
+  x.chain.measure = async (t) => { limit(t.seen ?? 499_000n, 500_000n); return good; };
+  await x.round(old);
+  assert.equal(x.room.problem, '');
+  assert.equal(x.room.launched, 2);
+  x.wait(200_000);
+  await x.round(old);
+  assert.equal(x.room.problem, '');
+  assert.equal(x.room.tokens[0].token, '0xB');
+});

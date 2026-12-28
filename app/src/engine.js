@@ -33,20 +33,21 @@ const desk = () => trader({ node, wallet: wallet.client(), voices });
 /* Launches */
 async function look() {
   const now = await safeHead();
-  const from = head ? head + 1n : now - BLOCKS_2H;
+  // After a long gap, such as a computer that slept, start again from the last two hours. No server reads a gap of many hours.
+  const oldest = now - BLOCKS_2H, from = head >= oldest ? head + 1n : oldest;
   if (from > now) return;
   const found = await newLaunches(from, now);
-  const first = !head;
+  const again = from === oldest;
   head = now;
   launches.push(...found);
-  while (launches.length && launches[0].block < now - BLOCKS_2H) launches.shift();
-  for (const l of first ? found.slice(-6) : found) {
+  while (launches.length && launches[0].block < oldest) launches.shift();
+  for (const l of again ? found.slice(-6) : found) {
     const t = await describe(l);
     if (Date.now() - t.at > WATCH_MS) continue;
     tokens.set(t.token, { ...t, next: Math.max(Date.now(), t.at + 180_000) });
     say('lookout', `${t.symbol} launched ${Math.max(0, Math.round((Date.now() - t.at) / 60_000))} minutes ago. Watching it.`, t.token);
   }
-  if (first) say('lookout', `${launches.length} tokens launched in the last two hours. ${tokens.size ? `${tokens.size} are new enough to follow.` : 'None is new enough to follow, so I am waiting for the next one.'}`);
+  if (again) say('lookout', `${launches.length} tokens launched in the last two hours. ${tokens.size ? `${tokens.size} are new enough to follow.` : 'None is new enough to follow, so I am waiting for the next one.'}`);
 }
 
 async function judge(t) {

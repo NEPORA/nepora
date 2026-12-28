@@ -25,3 +25,4 @@ go('a sale that was confirmed late is recognised by its receipt', 'late', (r) =>
 go('a failing sale is not repeated every round, and its gas counts as a loss', 'failing', (r) => { assert.equal(r.open, 1); assert.equal(r.sells, 1); assert.equal(r.result, '-1000'); });
 go('a few units from a stranger are not taken for a purchase', 'dust', (r) => { assert.equal(r.open, 0); assert.equal(r.trying, false); });
 go('a daily loss limit with decimals still allows buying', 'fraction', (r) => assert.deepEqual(r.verdicts, ['Bought']));
+go('after a computer slept for many hours the agents find new tokens again', 'slept', (r) => { assert.equal(r.before, ''); assert.equal(r.problem, ''); assert.equal(r.verdicts.length, 1); });
