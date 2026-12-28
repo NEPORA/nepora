@@ -22830,6 +22830,7 @@ ${prettyStateOverride(stateOverride)}`;
     s.textContent = text;
     s.className = "status" + (bad ? " bad" : "");
     s.hidden = !text;
+    if (text && s.getBoundingClientRect().top < 76) s.classList.add("follow");
   }
   function plain(e) {
     for (let x = e; x; x = x.cause) if (x.code === 4001) return "You declined it in your wallet. Nothing was sent.";

@@ -326,7 +326,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .where { display: none; }
   .chapter { padding-block: 100px 28px; }
   .chapter:not(.hero) { align-items: end; padding-top: 56svh; }
-  .chapter:not(.hero) > .wrap { grid-template-columns: 1fr; gap: 16px; }
+  .chapter:not(.hero) > .wrap { grid-template-columns: 1fr; gap: 16px; background: var(--bg); box-shadow: 0 0 28px 28px var(--bg); } /* the dots pass behind the words */
   .hero { align-items: stretch; }
   .hero > .wrap { height: 100%; align-content: space-between; gap: clamp(170px, 25svh, 230px); }
   .hero-copy { gap: 16px; }
@@ -367,6 +367,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .tank-box { grid-row: 1 / 4; height: 150px; margin: 0; }
   .loss small { display: block; margin-top: 12px; }
 }
+@media (max-width: 359px) { .top .social { display: none; } } /* also in the footer */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -18,7 +18,12 @@ const node = () => createPublicClient({ chain: chain(), transport: fallback(chai
 const wallet = () => createWalletClient({ account, chain: chain(), transport: custom(provider) });
 
 /* Messages and busy buttons */
-function tell(text, bad = false) { const s = $('status'); s.textContent = text; s.className = 'status' + (bad ? ' bad' : ''); s.hidden = !text; }
+function tell(text, bad = false) {
+  const s = $('status');
+  s.textContent = text; s.className = 'status' + (bad ? ' bad' : ''); s.hidden = !text;
+  // Its place is above what the reader sees now, as on a phone, so it comes along
+  if (text && s.getBoundingClientRect().top < 76) s.classList.add('follow');
+}
 function plain(e) {
   for (let x = e; x; x = x.cause) if (x.code === 4001) return 'You declined it in your wallet. Nothing was sent.';
   const t = String(e?.shortMessage ?? e?.message ?? e);
