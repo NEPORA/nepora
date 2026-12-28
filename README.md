@@ -8,7 +8,7 @@
 
 Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 
-[Website](https://nepora-app.netlify.app) · [Docs](https://nepora-app.netlify.app/docs.html) · [Changelog](CHANGELOG.md) · [Report a security problem](SECURITY.md)
+[Website](https://nepora-app.netlify.app) · [Step-by-step guide](https://nepora-app.netlify.app/guide.html) · [Docs](https://nepora-app.netlify.app/docs.html) · [Changelog](CHANGELOG.md) · [Report a security problem](SECURITY.md)
 
 ![The agents app: Lookout finds launches and Warden refuses them, with pretend money](assets/shots/agents.gif)
 

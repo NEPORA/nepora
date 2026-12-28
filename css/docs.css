@@ -37,3 +37,9 @@
   .docs section { margin-top: 52px; }
 }
 .docs .updated { margin-top: 12px; font-size: .9375rem; color: var(--mute); }
+/* The step-by-step guide */
+.docs .step { margin-top: 44px; }
+.docs .step h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; font-size: 1.25rem; }
+.docs .step h3 span { flex: none; min-width: 1.1em; color: var(--red); font-weight: 700; }
+.docs .step p + p { margin-top: 12px; }
+.docs .step img { display: block; width: 100%; height: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nepora-app.netlify.app/</loc></url>
+  <url><loc>https://nepora-app.netlify.app/guide.html</loc></url>
   <url><loc>https://nepora-app.netlify.app/docs.html</loc></url>
   <url><loc>https://nepora-app.netlify.app/vault.html</loc></url>
 </urlset>
