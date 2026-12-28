@@ -18,7 +18,7 @@ Personal AI trading agents for Robinhood Chain, and a vault that needs two keys.
 - **The vault** (`contracts/NeporaVault.sol`, `vault.html`) holds the money the agents must not reach. Every move out needs your wallet and a one-time hash key made in your browser.
 
 > [!WARNING]
-> This is new code that nobody outside NEPORA has reviewed. A bug could lose your funds. New tokens usually lose most of their value. Start the agents with pretend money and the vault with a very small amount. Nothing here is financial advice, and NEPORA is not affiliated with Robinhood or Pons.
+> Try it with a small amount first. A bug could lose your funds. New tokens usually lose most of their value. Use only what you can afford to lose. Nothing here is financial advice, and NEPORA is not affiliated with Robinhood or Pons.
 
 ## Run the agents
 

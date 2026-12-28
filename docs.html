@@ -68,7 +68,7 @@
 <ul><li><b>The agents</b> are a free app on your own computer. Four AI agents find, judge and trade new tokens within limits you set.</li>
 <li><b>The vault</b> is a contract of your own. It holds the money the agents must not reach, and every move out needs two keys.</li></ul>
 <p>You keep most of your money in the vault and let a little through for the agents. If every trade fails, you lose only what you let through.</p>
-<p class="tip"><b>New code, not audited.</b> Nobody outside NEPORA has reviewed it, and a bug could lose your funds. Start the agents with pretend money and the vault with a very small amount. Use only what you can afford to lose.</p>
+<p class="tip"><b>Try it with a small amount first.</b> A bug could lose your funds, so use only what you can afford to lose.</p>
     </section>
     <section id="start">
 <h2>Quick start</h2>
@@ -96,8 +96,7 @@ npm start</code></pre>
 <tr><td>Buying and selling</td><td>With real tokens on a private copy of Robinhood Chain</td></tr>
 </tbody></table></div>
 <p>Not tested or not done yet:</p>
-<ul><li>No outside expert has reviewed the code. We went through it ourselves and fixed what we found, which is not the same thing.</li>
-<li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
+<ul><li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
 <li>The contract cannot be tested against a real quantum computer, because none is large enough.</li>
 <li>Nothing shows that the agents make a profit. Expect losses.</li></ul>
 <p>You can run the same tests yourself. The <a href="https://github.com/NEPORA/nepora#work-on-it" target="_blank" rel="noopener">README</a> shows how.</p>
@@ -246,7 +245,6 @@ npm start</code></pre>
 <tr><td>Done</td><td>Agents with pretend and real money, the vault and its factory on Robinhood Chain, and live agents on the main page</td></tr>
 <tr><td>Next</td><td>Our own web address and an official X account</td></tr>
 <tr><td>Later</td><td>A Windows app without a terminal window</td></tr>
-<tr><td>Later</td><td>A review of the vault by outside experts. Nobody is booked yet</td></tr>
 </tbody></table></div>
     </section>
     <section id="changelog">
@@ -287,7 +285,7 @@ npm start</code></pre>
       <a href="https://github.com/NEPORA/nepora" target="_blank" rel="noopener" aria-label="NEPORA on GitHub" title="NEPORA on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     </div>
     </div>
-    <p>New tokens usually lose most of their value, and nobody outside NEPORA has reviewed the code. Use only what you can afford to lose. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
+    <p>New tokens usually lose most of their value. Start with a small amount and use only what you can afford to lose. NEPORA is not affiliated with Robinhood or Pons. Nothing here is financial advice.</p>
   </div>
 </footer>
 <script src="js/docs.js"></script>

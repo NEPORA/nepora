@@ -23,4 +23,4 @@ Only the newest [release](https://github.com/NEPORA/nepora/releases) gets fixes.
 
 ## What to know before you use it
 
-Nobody outside NEPORA has reviewed the code. The [docs](https://nepora-app.netlify.app/docs.html#tested) list what was tested and what was not.
+The [docs](https://nepora-app.netlify.app/docs.html#tested) list what was tested and what was not.
