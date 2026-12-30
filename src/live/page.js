@@ -79,7 +79,9 @@ $('sure').addEventListener('change', async () => { for (const t of room.tokens) 
 let near = true;
 new IntersectionObserver(([x]) => { near = x.isIntersecting; }, { rootMargin: '900px 0px' }).observe($('agents'));
 draw();
-live.round();
+// The first numbers matter most: if no server answered, ask again soon instead of after a full wait
+const start = async (wait) => { await live.round(); if (!room.ready && wait < 30_000) setTimeout(start, wait, wait * 2); };
+start(4_000);
 setInterval(() => { if (near && !document.hidden) live.round(picked); }, 30_000);
 
 /* The vault's real one-time key code */

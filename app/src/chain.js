@@ -10,7 +10,8 @@ export const A = {
   permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
 };
 const READ = ['https://robinhood-rpc.publicnode.com', 'https://robinhood.drpc.org', 'https://robinhood-chain.gateway.tenderly.co', 'https://4663.rpc.thirdweb.com', 'https://rpc.mainnet.chain.robinhood.com'];
-const LOGS = [['https://robinhood-chain.gateway.tenderly.co', 9000n], ['https://4663.rpc.thirdweb.com', 990n], ['https://robinhood.daybreak-rpc.network', 1900n]];
+// The most blocks that each server reads in one request, and how many requests it takes at the same time
+const LOGS = [['https://robinhood-chain.gateway.tenderly.co', 55_000n, 1], ['https://robinhood.daybreak-rpc.network', 1900n, 6], ['https://4663.rpc.thirdweb.com', 990n, 2]];
 const extra = process.env.NEPORA_RPC;
 
 export const chain = defineChain({ id: 4663, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: READ } }, blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } }, contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } });
@@ -21,20 +22,26 @@ export const node = createPublicClient({ chain, transport, batch: { multicall: p
 export const voices = (extra ? [extra, ...READ] : READ).slice(0, 4).map((u) => createPublicClient({ chain, transport: http(u, { timeout: 6_000, retryCount: 0 }) }));
 /** A block that every server should know by now. */
 export const safeHead = async () => await node.getBlockNumber({ cacheTime: 0 }) - 20n;
-const logNodes = LOGS.map(([u, span]) => ({ span, client: createPublicClient({ chain, transport: http(u, { timeout: 12_000, retryCount: 1 }) }) }));
+const logNodes = LOGS.map(([u, span, together]) => ({ span, together, tired: 0, client: createPublicClient({ chain, transport: http(u, { timeout: 12_000, retryCount: 0 }) }) }));
 
 /** Logs from any provider that answers, split into ranges it accepts. */
 export async function logs(filter, from, to) {
   let last;
-  for (const { span, client } of logNodes) {
-    if ((to - from) / span > 12n) continue;
+  // A server that failed a moment ago is asked last, so a busy one gets time to recover
+  for (const server of [...logNodes].sort((a, b) => (a.tired > Date.now() ? a.tired : 0) - (b.tired > Date.now() ? b.tired : 0))) {
+    const { span, together, client } = server;
+    if ((to - from) / span > 32n) continue;
     try {
       // A server that is behind would leave out the newest logs without saying so
       if (await client.getBlockNumber({ cacheTime: 0 }) < to) throw new Error('This provider is behind.');
+      const starts = [];
+      for (let a = from; a <= to; a += span + 1n) starts.push(a);
       const out = [];
-      for (let a = from; a <= to; a += span + 1n) out.push(...await client.getLogs({ ...filter, fromBlock: a, toBlock: a + span < to ? a + span : to }));
-      return out;
-    } catch (e) { last = e; }
+      for (let i = 0; i < starts.length; i += together) {
+        out.push(...await Promise.all(starts.slice(i, i + together).map((a) => client.getLogs({ ...filter, fromBlock: a, toBlock: a + span < to ? a + span : to }))));
+      }
+      return out.flat();
+    } catch (e) { last = e; server.tired = Date.now() + 20_000; }
   }
   throw last ?? new Error('No provider could read that many blocks.');
 }
