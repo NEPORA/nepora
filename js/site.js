@@ -30,7 +30,7 @@ function showShare() {
   $('shareOut').textContent = state.share + '%';
   $('vaultAmt').textContent = rest;
   $('workAmt').textContent = eth(working());
-  $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b>. Example amounts, not results.`;
+  $('worst').innerHTML = `If every trade failed, you would keep <b>${rest}</b> of the example.`;
   setGate(state.share);
   showRisk();
   showTanks();

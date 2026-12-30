@@ -52,8 +52,8 @@
   <details class="toc" open>
     <summary>Contents</summary>
     <div id="toc">
-      <p>Begin</p><ul><li><a href="#overview">What NEPORA is</a></li><li><a href="#start">Quick start</a></li><li><a href="#tested">What has been tested</a></li></ul>
-      <p>Agents</p><ul><li><a href="#agents">The four agents</a></li><li><a href="#checks">The seven checks</a></li><li><a href="#rules">Your trading limits</a></li><li><a href="#model">Use an AI model</a></li><li><a href="#real">Trade with real money</a></li></ul>
+      <p>Begin</p><ul><li><a href="#overview">What NEPORA is</a></li><li><a href="#start">Quick start</a></li><li><a href="#tested">Tested and not tested</a></li></ul>
+      <p>Agents</p><ul><li><a href="#agents">The four agents</a></li><li><a href="#checks">The seven checks</a></li><li><a href="#rules">Your trading limits</a></li><li><a href="#model">Use an AI model</a></li><li><a href="#real">Trade with real money</a></li><li><a href="#settings">Commands and settings</a></li></ul>
       <p>Vault</p><ul><li><a href="#vault">Make a vault</a></li><li><a href="#move">Move money out</a></li><li><a href="#recover">Backups and recovery</a></li><li><a href="#wallets">Wallets and networks</a></li><li><a href="#contracts">Contracts</a></li></ul>
       <p>Good to know</p><ul><li><a href="#quantum">Quantum computers</a></li><li><a href="#risks">What you can lose</a></li><li><a href="#fees">Costs</a></li><li><a href="#token">$NEPORA</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#changelog">Changelog</a></li><li><a href="#contact">About and contact</a></li></ul>
       <p>Help</p><ul><li><a href="#help">When something goes wrong</a></li><li><a href="#links">Official links</a></li></ul>
@@ -89,7 +89,7 @@ npm start</code></pre>
 <p>The app starts with 1 ETH of pretend money and real prices. The agents stop when you close the terminal or your computer sleeps.</p>
     </section>
     <section id="tested">
-<h2>What has been tested</h2>
+<h2>Tested and not tested</h2>
 <div class="scroll"><table><thead><tr><th>Part</th><th>Tested</th></tr></thead><tbody>
 <tr><td>Vault and factory contracts</td><td>Automatic tests, including attempts with one key, a wrong key and a used signature</td></tr>
 <tr><td>Making, filling and emptying a vault</td><td>On a private copy of Robinhood Chain</td></tr>
@@ -115,30 +115,31 @@ npm start</code></pre>
     </section>
     <section id="checks">
 <h2>The seven checks</h2>
-<p>These run in code before any AI model is asked. One failure is a refusal, and no agent can overrule it.</p>
-<div class="scroll"><table><thead><tr><th>Check</th><th>Passes when</th></tr></thead><tbody>
-<tr><td>Loss if sold right back</td><td>15% or less</td></tr>
-<tr><td>Fee on each trade</td><td>5% or less</td></tr>
-<tr><td>Creator holds</td><td>5% or less</td></tr>
-<tr><td>Largest holder</td><td>10% or less</td></tr>
-<tr><td>Top ten holders</td><td>35% or less</td></tr>
-<tr><td>ETH in the pool</td><td>1 ETH or more</td></tr>
-<tr><td>Creator’s launches in two hours</td><td>2 or fewer</td></tr>
+<p>These run in code before any AI model is asked. One failure is a refusal, and no agent can overrule it. You can change each limit under <b>Rules</b>. Looser limits let more bad tokens in.</p>
+<div class="scroll"><table><thead><tr><th>Check</th><th>At the start</th><th>You can choose</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>Loss if sold right back, at most</td><td>15%</td><td>3 to 50%</td><td>A big loss means the pool is too thin to leave</td></tr>
+<tr><td>Fee on each trade, at most</td><td>5%</td><td>1 to 20%</td><td>You pay it when you buy and again when you sell</td></tr>
+<tr><td>Creator holds, at most</td><td>5%</td><td>0 to 100%</td><td>A creator with many tokens can sell them all at once</td></tr>
+<tr><td>Largest holder, at most</td><td>10%</td><td>1 to 100%</td><td>One seller could sink the price</td></tr>
+<tr><td>Top ten holders, at most</td><td>35%</td><td>5 to 100%</td><td>A few people should not hold most of it</td></tr>
+<tr><td>ETH in the pool, at least</td><td>1 ETH</td><td>0.1 to 100 ETH</td><td>This is what you sell into</td></tr>
+<tr><td>Creator’s launches in two hours, at most</td><td>2</td><td>1 to 50</td><td>Many launches in a row are often throwaway tokens</td></tr>
 </tbody></table></div>
     </section>
     <section id="rules">
 <h2>Your trading limits</h2>
-<p>Open <b>Rules</b> in the app to change these. The agents cannot change them.</p>
-<div class="scroll"><table><thead><tr><th>Rule</th><th>At the start</th></tr></thead><tbody>
-<tr><td>Size of one trade</td><td>5% of the budget</td></tr>
-<tr><td>Open trades at once</td><td>3</td></tr>
-<tr><td>Sell when down</td><td>25%</td></tr>
-<tr><td>Sell when up</td><td>60%</td></tr>
-<tr><td>Sell after</td><td>60 minutes</td></tr>
-<tr><td>Stop buying for the day after losing</td><td>20% of the budget</td></tr>
-<tr><td>Sounder and Warden must be this sure</td><td>60%</td></tr>
-<tr><td>Worst price in a real trade</td><td>10% below the quote</td></tr>
-<tr><td>Most ETH to use for real</td><td>0.05 ETH</td></tr>
+<p>Open <b>Rules</b> in the app, change a number and save. The app refuses a number outside the range. The agents cannot change any of these.</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>At the start</th><th>You can choose</th></tr></thead><tbody>
+<tr><td>Pretend money</td><td>1 ETH</td><td>0.01 to 1000 ETH</td></tr>
+<tr><td>Size of one trade, of the budget</td><td>5%</td><td>1 to 25%</td></tr>
+<tr><td>Open trades at once</td><td>3</td><td>1 to 10</td></tr>
+<tr><td>Sell when down</td><td>25%</td><td>5 to 80%</td></tr>
+<tr><td>Sell when up</td><td>60%</td><td>5 to 1000%</td></tr>
+<tr><td>Sell after</td><td>60 minutes</td><td>5 to 1440 minutes</td></tr>
+<tr><td>Stop buying for the day after losing, of the budget</td><td>20%</td><td>1 to 100%</td></tr>
+<tr><td>Sounder and Warden must be this sure</td><td>60%</td><td>50 to 95%</td></tr>
+<tr><td>Worst price in a real trade, below the quote</td><td>10%</td><td>1 to 30%</td></tr>
+<tr><td>Most ETH to use for real</td><td>0.05 ETH</td><td>0.001 to 100 ETH</td></tr>
 </tbody></table></div>
 <p>A stop is not a guarantee. A price can fall past it in one step, and nobody can sell a token when its pool is empty.</p>
     </section>
@@ -156,6 +157,39 @@ npm start</code></pre>
 <li>Switch to real money and press <b>Start buying</b>.</li></ol>
 <p>After a restart the app begins with pretend money again. Your ETH is still in the wallet. Unlock it, switch to real money and press <b>Start buying</b> once more.</p>
 <p>The agents can only sell while the app is open and online. This wallet is an ordinary wallet with one key, so keep little in it.</p>
+    </section>
+    <section id="settings">
+<h2>Commands and settings</h2>
+<p>You need none of this for a normal start. Run the commands in a terminal inside the <code>app</code> folder.</p>
+<div class="scroll"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>start.cmd</code></td><td>Windows: prepares everything, starts the agents and opens the page</td></tr>
+<tr><td><code>npm install</code></td><td>Mac or Linux: downloads what the app needs. Once is enough for each version</td></tr>
+<tr><td><code>npm start</code></td><td>Starts the agents at <code>http://localhost:4680</code></td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Stops the agents. Open trades stay open, and nothing sells them until you start again</td></tr>
+</tbody></table></div>
+<h3>Settings outside the app</h3>
+<p>Set these before you start the app. They last until you close that terminal.</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>What it does</th><th>If you leave it out</th></tr></thead><tbody>
+<tr><td><code>PORT</code></td><td>Opens the app on another port</td><td>4680</td></tr>
+<tr><td><code>NEPORA_RPC</code></td><td>Your own Robinhood Chain node, asked first</td><td>Free public servers</td></tr>
+<tr><td><code>NEPORA_DATA</code></td><td>Another folder for the app’s data</td><td><code>app/data</code></td></tr>
+<tr><td><code>NEPORA_MODEL_KEY</code></td><td>The key for your AI model. It is never saved</td><td>No key is sent</td></tr>
+</tbody></table></div>
+<p>For example, to use port 4690 on Windows, in PowerShell:</p>
+<pre><code>$env:PORT = "4690"
+.\start.cmd</code></pre>
+<p>On Mac or Linux:</p>
+<pre><code>PORT=4690 npm start</code></pre>
+<h3>Files in <code>app/data</code></h3>
+<div class="scroll"><table><thead><tr><th>File</th><th>What is in it</th></tr></thead><tbody>
+<tr><td><code>settings.json</code></td><td>Your rules, and the address and name of your AI model</td></tr>
+<tr><td><code>paper.json</code></td><td>Trades with pretend money</td></tr>
+<tr><td><code>real.json</code></td><td>Trades with real money</td></tr>
+<tr><td><code>wallet.json</code></td><td>The agents’ wallet, locked with your passphrase. Keep a copy somewhere safe</td></tr>
+</tbody></table></div>
+<h3>Move to a new version</h3>
+<ol><li>Stop the agents.</li><li>Download the new version and unzip it into a new folder.</li><li>Copy the <code>data</code> folder from the old <code>app</code> folder into the new one, then start the new version.</li></ol>
+<p>Keep the old folder until you have seen your wallet and trades in the new one.</p>
     </section>
     <section id="vault">
 <h2>Make a vault</h2>
@@ -238,7 +272,7 @@ npm start</code></pre>
 <details><summary>The agents buy nothing</summary><p>Usually no launch has passed the checks yet. Also look at whether buying is paused at the top of the app.</p></details>
 <details><summary>My wallet will not switch to Robinhood Chain</summary><p>Some wallets do not support it. Try another wallet from the list.</p></details>
 <details><summary>Not enough ETH</summary><p>Gas is paid in ETH on Robinhood Chain. ETH on another network does not count.</p></details>
-<details><summary>Port 4680 is already in use</summary><p>The app may already be open. To use another port, set <code>PORT</code> before you start it.</p></details>
+<details><summary>Port 4680 is already in use</summary><p>The app may already be open. To use another port, see <a href="#settings">Commands and settings</a>.</p></details>
 </div>
     </section>
     <section id="roadmap">
