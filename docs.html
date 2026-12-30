@@ -93,14 +93,13 @@ npm start</code></pre>
 <h2>Tested and not tested</h2>
 <div class="scroll"><table><thead><tr><th>Part</th><th>Tested</th></tr></thead><tbody>
 <tr><td>Vault and factory contracts</td><td>Automatic tests, including attempts with one key, a wrong key and a used signature</td></tr>
-<tr><td>Making, filling and emptying a vault</td><td>On a private copy of Robinhood Chain</td></tr>
+<tr><td>Making a vault, adding ETH and moving it out</td><td>With small amounts of real money on Robinhood Chain, and on a private copy of it</td></tr>
 <tr><td>Finding and judging tokens</td><td>With real launches</td></tr>
 <tr><td>What happens when things go wrong</td><td>Wrong balances, failing sales, a moved price, a pause at the last moment and a declined recovery</td></tr>
-<tr><td>Buying and selling</td><td>With real tokens on a private copy of Robinhood Chain</td></tr>
+<tr><td>Agents buying and selling by themselves</td><td>With small amounts of real money on Robinhood Chain, and on a private copy of it</td></tr>
 </tbody></table></div>
 <p>Not tested or not done yet:</p>
-<ul><li><b>Real money, from start to finish.</b> The tests above use pretend or test money. We have not yet confirmed a full round on the live network: real ETH into a vault and back out, or a real buy and sale by the agents.</li>
-<li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
+<ul><li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
 <li>The contract cannot be tested against a real quantum computer, because none is large enough.</li>
 <li>Trading new tokens is risky. The agents can lose money, and profit is not proven or guaranteed.</li></ul>
 <p>You can run the same tests yourself. The <a href="https://github.com/NEPORA/nepora#work-on-it" target="_blank" rel="noopener">README</a> shows how.</p>
