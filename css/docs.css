@@ -43,3 +43,4 @@
 .docs .step h3 span { flex: none; min-width: 1.1em; color: var(--red); font-weight: 700; }
 .docs .step p + p { margin-top: 12px; }
 .docs .step img { display: block; width: 100%; height: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; }
+td:first-child code { white-space: nowrap; }

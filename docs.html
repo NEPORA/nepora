@@ -63,7 +63,7 @@
     <h1>Docs</h1>
     <p class="intro">How to run the agents, make a vault, set your limits and get your money back out.</p>
     <p>New here? The <a href="guide.html">step-by-step guide</a> shows the steps with photos.</p>
-    <p class="updated">Last updated 28 December 2026. Version 0.1.2.</p>
+    <p class="updated">Last updated 31 December 2026. Version 0.1.2.</p>
     <section id="overview">
 <h2>What NEPORA is</h2>
 <p>NEPORA is two tools for Robinhood Chain that work together.</p>
@@ -98,7 +98,8 @@ npm start</code></pre>
 <tr><td>Buying and selling</td><td>With real tokens on a private copy of Robinhood Chain</td></tr>
 </tbody></table></div>
 <p>Not tested or not done yet:</p>
-<ul><li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
+<ul><li><b>Real money, from start to finish.</b> The tests above use pretend or test money. We have not yet confirmed a full round on the live network: real ETH into a vault and back out, or a real buy and sale by the agents.</li>
+<li>The agents read prices from public servers. Real trades compare two of them, but servers that lie together could still mislead the agents.</li>
 <li>The contract cannot be tested against a real quantum computer, because none is large enough.</li>
 <li>Nothing shows that the agents make a profit. Expect losses.</li></ul>
 <p>You can run the same tests yourself. The <a href="https://github.com/NEPORA/nepora#work-on-it" target="_blank" rel="noopener">README</a> shows how.</p>
