@@ -323,6 +323,7 @@ footer { border-top: 1px solid var(--line); color: var(--mute); }
   .spec { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 759px) {
+  .docs-link { display: none; }
   .where { display: none; }
   .chapter { padding-block: 100px 28px; }
   .chapter:not(.hero) { align-items: end; padding-top: 56svh; }
