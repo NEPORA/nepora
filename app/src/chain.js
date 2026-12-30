@@ -26,6 +26,7 @@ const logNodes = LOGS.map(([u, span, together]) => ({ span, together, tired: 0, 
 
 /** Logs from any provider that answers, split into ranges it accepts. */
 export async function logs(filter, from, to) {
+  if (to - from > 108_000n) throw new Error('No provider could read that many blocks.');
   let last;
   // A server that failed a moment ago is asked last, so a busy one gets time to recover
   for (const server of [...logNodes].sort((a, b) => (a.tired > Date.now() ? a.tired : 0) - (b.tired > Date.now() ? b.tired : 0))) {
